@@ -1,0 +1,73 @@
+{
+  "doctype": "DocType",
+  "name": "Garment Bundle",
+  "module": "Garment",
+  "engine": "InnoDB",
+  "autoname": "format:GB-{#####}",
+  "istable": 0,
+  "field_order": [
+    "order_style",
+    "bed_number",
+    "bundle_number",
+    "colour",
+    "size",
+    "quantity"
+  ],
+  "fields": [
+    {
+      "fieldname": "order_style",
+      "label": "订单款式",
+      "fieldtype": "Link",
+      "options": "Garment Order Style",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "bed_number",
+      "label": "床号",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "bundle_number",
+      "label": "扎号",
+      "fieldtype": "Int",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "colour",
+      "label": "颜色",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "size",
+      "label": "尺码",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "quantity",
+      "label": "扎数（件）",
+      "fieldtype": "Int",
+      "reqd": 1,
+      "in_list_view": 1,
+      "non_negative": 1
+    }
+  ],
+  "permissions": [
+    {
+      "role": "Manufacturing Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 1,
+      "export": 1,
+      "print": 1,
+      "report": 1
+    }
+  ],
+  "track_changes": 1,
+  "sort_field": "modified",
+  "sort_order": "DESC"
+}

@@ -1,0 +1,75 @@
+{
+  "doctype": "DocType",
+  "name": "Garment Order",
+  "module": "Garment",
+  "engine": "InnoDB",
+  "autoname": "format:GO-{#####}",
+  "istable": 0,
+  "field_order": [
+    "order_title",
+    "sales_order",
+    "company",
+    "status",
+    "photo_upload",
+    "notes"
+  ],
+  "fields": [
+    {
+      "fieldname": "order_title",
+      "label": "订单名称",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "sales_order",
+      "label": "ERPNext 销售订单",
+      "fieldtype": "Link",
+      "options": "Sales Order",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "company",
+      "label": "公司",
+      "fieldtype": "Link",
+      "options": "Company",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "status",
+      "label": "状态",
+      "fieldtype": "Select",
+      "options": "进行中\n已完成",
+      "default": "进行中",
+      "read_only": 1
+    },
+    {
+      "fieldname": "photo_upload",
+      "label": "订单图片",
+      "fieldtype": "HTML"
+    },
+    {
+      "fieldname": "notes",
+      "label": "备注",
+      "fieldtype": "Small Text"
+    }
+  ],
+  "permissions": [
+    {
+      "role": "Manufacturing Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 1,
+      "export": 1,
+      "print": 1,
+      "report": 1
+    }
+  ],
+  "track_changes": 1,
+  "title_field": "order_title",
+  "sort_field": "modified",
+  "sort_order": "DESC"
+}

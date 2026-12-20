@@ -32,3 +32,9 @@ GPL-3.0，与 ERPNext 上游许可证保持一致。
 ## 数据库级业务验收
 
 在 ERPNext 测试站点执行 `bench --site <test-site> run-tests --doctype 'Garment Order'`。该用例创建真实销售订单、模板与款式，执行投产、两种扫码、分扎、重复/超数校验、工资汇总、结单和发货单映射。请使用测试数据库，勿在生产站运行测试。
+
+## 服装供应链工作区
+
+Garment 工作区按商品与样衣、销售与生产、采购与外发、成品库存与结算分组。款式档案管理打样、样衣确认、图片、工艺、BOM 和工序模板；确认可生产后销售订单导入自动继承对应模板/BOM。物料需求按实际仓库库存计算采购缺口并生成待审核 Material Request。已投产款式可选择创建标准 ERPNext Work Order，提交工单、领料、制造入库按 ERPNext 原生流程操作；关联的工单必须完成成品入库后才能结单。仓库、委外、采购收货和财务提供标准 ERPNext 单据入口，供应商小程序协同尚待开发。
+
+数据库级物料计划验收：`bench --site <test-site> run-tests --app erpnext --module erpnext.garment.doctype.garment_style_master.test_garment_style_master --skip-test-records --skip-before-tests`（须先初始化 ERPNext 测试记录）。

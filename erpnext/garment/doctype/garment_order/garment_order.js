@@ -13,6 +13,24 @@ frappe.ui.form.on("Garment Order", {
             ))));
             wrapper.append(table);
         });
+        if (frm.doc.status !== "已完成") {
+            frm.add_custom_button("物料需求与采购", () => frappe.prompt([
+                {fieldname:"warehouse",label:"备料仓库",fieldtype:"Link",options:"Warehouse",reqd:1,default:frm.doc.material_warehouse,get_query:()=>({filters:{company:frm.doc.company,is_group:0,disabled:0}})}
+            ], async values => {
+                const result=await frappe.call("erpnext.garment.supply_chain.material_plan",{order_name:frm.doc.name,warehouse:values.warehouse});
+                const dialog=new frappe.ui.Dialog({title:"订单物料需求",fields:[{fieldtype:"HTML",fieldname:"table"}]});
+                const table=$("<table>").addClass("table table-bordered");
+                table.append($("<tr>").append(["物料","单位","需求量","现有量","预计库存","采购缺口"].map(value=>$("<th>").text(value))));
+                result.message.rows.forEach(row=>table.append($("<tr>").append([row.item_name,row.uom,row.required,row.actual,row.projected,row.shortage].map(value=>$("<td>").text(value)))));
+                dialog.fields_dict.table.$wrapper.append(table);
+                dialog.set_primary_action("生成采购申请",async()=>{
+                    const response=await frappe.call("erpnext.garment.supply_chain.create_material_request",{order_name:frm.doc.name,warehouse:values.warehouse});
+                    dialog.hide();
+                    frappe.set_route("Form","Material Request",response.message);
+                });
+                dialog.show();
+            }));
+        }
         if (frm.doc.status === "待投产") {
             frm.add_custom_button("导入销售订单款式", () => frappe.prompt([
                 {fieldname:"template_name",label:"默认工序模板",fieldtype:"Link",options:"Garment Operation Template",reqd:1},

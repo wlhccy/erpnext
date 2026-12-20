@@ -12,6 +12,8 @@
     "status",
     "progress_html",
     "photo_upload",
+    "material_request",
+    "material_warehouse",
     "notes"
   ],
   "fields": [
@@ -61,6 +63,20 @@
       "fieldname": "progress_html",
       "label": "订单进度与工序成本",
       "fieldtype": "HTML"
+    },
+    {
+      "fieldname": "material_request",
+      "label": "采购申请",
+      "fieldtype": "Link",
+      "options": "Material Request",
+      "read_only": 1
+    },
+    {
+      "fieldname": "material_warehouse",
+      "label": "备料仓库",
+      "fieldtype": "Link",
+      "options": "Warehouse",
+      "read_only": 1
     }
   ],
   "permissions": [

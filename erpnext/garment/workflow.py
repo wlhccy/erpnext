@@ -63,10 +63,18 @@ def import_sales_order(order_name, template_name, entry_mode="订单扫码"):
     for item, qty in remaining.items():
         if qty <= 0:
             continue
+        profile_name = frappe.db.get_value("Garment Style Master", {"item_code":item,"company":order.company}, "name")
+        profile = frappe.get_doc("Garment Style Master", profile_name) if profile_name else None
+        if profile and profile.sample_status != "可生产":
+            frappe.throw(f"款式 {item} 尚未确认可生产")
+        selected_template = frappe.get_doc("Garment Operation Template", profile.operation_template) if profile and profile.operation_template else template
+        validate_operations(selected_template.operations)
         record = frappe.get_doc({"doctype": "Garment Order Style", "garment_order": order.name,
             "item_code": item, "quantity": qty, "entry_mode": entry_mode,
-            "operation_template": template.name, "operations": [
-                {"operation_name": row.operation_name, "piece_rate": row.piece_rate} for row in template.operations
+            "style_master": profile_name, "bom_no": profile.bom_no if profile else None,
+            "colour": profile.colour if profile else None,
+            "operation_template": selected_template.name, "operations": [
+                {"operation_name": row.operation_name, "piece_rate": row.piece_rate} for row in selected_template.operations
             ]}).insert()
         created.append(record.name)
     return created
@@ -107,7 +115,10 @@ def release_order(order_name):
         frappe.throw("请先建立订单款式")
     verify_order_plan(order, styles, exact=True)
     for style in styles:
+        from erpnext.garment.supply_chain import validate_bom
         validate_operations(style.operations)
+        if style.bom_no:
+            validate_bom(style.bom_no, style.item_code, order.company)
     order.db_set("status", "进行中")
     return order_progress(order_name)
 
@@ -120,6 +131,11 @@ def complete_order(order_name):
     if order.status != "进行中":
         frappe.throw("订单状态不允许结单")
     verify_order_plan(order, styles_for(order), exact=True)
+    for style in styles_for(order):
+        if style.work_order:
+            work = frappe.get_doc("Work Order",style.work_order)
+            if work.docstatus != 1 or work.produced_qty < style.quantity:
+                frappe.throw(f"款式 {style.item_code} 的 ERPNext 生产工单尚未完成成品入库")
     if not order_progress(order_name)["complete"]:
         frappe.throw("全部款式所有工序完成后才能结单")
     order.db_set("status", "已完成")

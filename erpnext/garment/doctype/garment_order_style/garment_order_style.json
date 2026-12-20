@@ -11,8 +11,11 @@
     "colour",
     "size",
     "quantity",
+    "style_master",
+    "bom_no",
     "operation_template",
     "entry_mode",
+    "work_order",
     "operations"
   ],
   "fields": [
@@ -69,6 +72,25 @@
       "options": "订单扫码\n工票扫码",
       "default": "订单扫码",
       "reqd": 1
+    },
+    {
+      "fieldname": "style_master",
+      "label": "款式档案",
+      "fieldtype": "Link",
+      "options": "Garment Style Master"
+    },
+    {
+      "fieldname": "bom_no",
+      "label": "投产物料清单",
+      "fieldtype": "Link",
+      "options": "BOM"
+    },
+    {
+      "fieldname": "work_order",
+      "label": "ERPNext 生产工单",
+      "fieldtype": "Link",
+      "options": "Work Order",
+      "read_only": 1
     }
   ],
   "permissions": [

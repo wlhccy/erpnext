@@ -1,0 +1,133 @@
+{
+  "doctype": "DocType",
+  "name": "Garment Style Master",
+  "module": "Garment",
+  "engine": "InnoDB",
+  "autoname": "field:item_code",
+  "istable": 0,
+  "title_field": "style_name",
+  "field_order": [
+    "item_code",
+    "style_name",
+    "company",
+    "season",
+    "category",
+    "sample_status",
+    "main_photo",
+    "photo_upload",
+    "colour",
+    "size_range",
+    "fabric",
+    "bom_no",
+    "operation_template",
+    "tech_pack",
+    "sample_notes"
+  ],
+  "fields": [
+    {
+      "fieldname": "item_code",
+      "label": "款号 / 成品物料",
+      "fieldtype": "Link",
+      "options": "Item",
+      "reqd": 1,
+      "in_list_view": 1,
+      "unique": 1
+    },
+    {
+      "fieldname": "style_name",
+      "label": "款式名称",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "company",
+      "label": "公司",
+      "fieldtype": "Link",
+      "options": "Company",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "season",
+      "label": "季节",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "category",
+      "label": "品类",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "sample_status",
+      "label": "样衣状态",
+      "fieldtype": "Select",
+      "reqd": 1,
+      "in_list_view": 1,
+      "options": "设计中\n打样中\n待确认\n可生产\n停用",
+      "default": "设计中"
+    },
+    {
+      "fieldname": "main_photo",
+      "label": "款式主图",
+      "fieldtype": "Attach Image"
+    },
+    {
+      "fieldname": "photo_upload",
+      "label": "款式图片",
+      "fieldtype": "HTML"
+    },
+    {
+      "fieldname": "colour",
+      "label": "颜色",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "size_range",
+      "label": "尺码范围",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "fabric",
+      "label": "面料说明",
+      "fieldtype": "Small Text"
+    },
+    {
+      "fieldname": "bom_no",
+      "label": "物料清单 BOM",
+      "fieldtype": "Link",
+      "options": "BOM"
+    },
+    {
+      "fieldname": "operation_template",
+      "label": "默认工序模板",
+      "fieldtype": "Link",
+      "options": "Garment Operation Template"
+    },
+    {
+      "fieldname": "tech_pack",
+      "label": "工艺说明",
+      "fieldtype": "Text"
+    },
+    {
+      "fieldname": "sample_notes",
+      "label": "打样与确认记录",
+      "fieldtype": "Small Text"
+    }
+  ],
+  "permissions": [
+    {
+      "role": "Manufacturing Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 1,
+      "print": 1,
+      "export": 1,
+      "report": 1
+    }
+  ],
+  "track_changes": 1,
+  "sort_field": "modified",
+  "sort_order": "DESC"
+}

@@ -142,15 +142,14 @@ def generate_bundles(style_id, bed_number, colour, size, quantity, bundle_size):
 
 @frappe.whitelist()
 def qr_image(doctype, name):
-    import qrcode
+    import pyqrcode
     if doctype not in ("Garment Order", "Garment Bundle"):
         frappe.throw("无效二维码类型")
     doc = frappe.get_doc(doctype, name)
     doc.check_permission("read")
     code = ("GARMENT:" if doctype == "Garment Order" else "BUNDLE:") + name
-    image = qrcode.make(code)
     output = io.BytesIO()
-    image.save(output, format="PNG")
+    pyqrcode.create(code, error="M").png(output, scale=6, quiet_zone=4)
     return "data:image/png;base64," + base64.b64encode(output.getvalue()).decode()
 
 

@@ -41,9 +41,10 @@ def operation_progress(quantity, operations, completed):
     quantity = positive_quantity(quantity)
     rows = []
     for operation in operations:
-        done = completed.get(operation.name, 0)
-        if not 0 <= done <= quantity:
+        raw_done = Decimal(str(completed.get(operation.name, 0)))
+        if not raw_done.is_finite() or raw_done != raw_done.to_integral_value() or not 0 <= raw_done <= quantity:
             raise ValueError("工序数量异常")
+        done = int(raw_done)
         rate = Decimal(str(operation.piece_rate))
         rows.append({"id": operation.name, "name": operation.operation_name,
                      "quantity": quantity, "done": done, "remaining": quantity-done,

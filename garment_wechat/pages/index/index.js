@@ -18,8 +18,13 @@ Page({
       }catch(e){this.error(e)}
     }});
   },
-  selectStyle(e){const index=Number(e.detail.value);const style=this.data.order.styles[index];this.setData({styleIndex:index,style,operation:null,operationIndex:0,quantity:""});this.requestId=null;},
-  selectOperation(e){const index=Number(e.detail.value);this.setData({operationIndex:index,operation:this.data.style.operations[index],quantity:""});this.requestId=null;},
+  selectStyle(e){
+    const index=Number(e.detail.value);const style=this.data.order.styles[index];
+    if (this.data.order.status !== "进行中") return this.error(new Error("订单尚未投产或已完成"));
+    if ((style.mode==="工票扫码")!==Boolean(this.data.order.bundle)) return this.error(new Error("请扫描该款式对应的订单或分扎工票二维码"));
+    this.setData({styleIndex:index,style,operation:null,operationIndex:0,quantity:""});this.requestId=null;
+  },
+  selectOperation(e){const index=Number(e.detail.value);this.setData({operationIndex:index,operation:this.data.style.operations[index],quantity:this.data.order.bundle_quantity?String(this.data.order.bundle_quantity):""});this.requestId=null;},
   async submit(){
     if(this.data.busy)return;
     const {code,style,operation,quantity}=this.data;
@@ -29,7 +34,8 @@ Page({
     try{const result=await app.request("erpnext.garment.api.record_piece",{code,style_id:style.id,operation_id:operation.id,quantity,request_id:this.requestId},"POST");
       this.requestId=null;
       wx.showToast({title:"已登记 "+result.amount+"元",icon:"success"});
-      const order=await app.request("erpnext.garment.api.get_order",{code});this.setData({order,style:null,operation:null,quantity:""});
+      this.setData({style:null,operation:null,quantity:""});
+      const order=await app.request("erpnext.garment.api.get_order",{code});this.setData({order});
     }catch(e){this.error(e)}finally{this.setData({busy:false})}
   },
   selectMonth(e){this.setData({month:e.detail.value});this.wages()},

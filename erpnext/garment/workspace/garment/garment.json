@@ -1,0 +1,75 @@
+{
+  "app": "erpnext",
+  "doctype": "Workspace",
+  "name": "Garment",
+  "label": "Garment",
+  "title": "Garment",
+  "module": "Garment",
+  "icon": "organization",
+  "public": 1,
+  "is_hidden": 0,
+  "parent_page": "",
+  "sequence_id": 9,
+  "roles": [
+    {
+      "role": "Manufacturing Manager"
+    }
+  ],
+  "charts": [],
+  "links": [],
+  "quick_lists": [],
+  "number_cards": [],
+  "custom_blocks": [],
+  "shortcuts": [
+    {
+      "label": "服装订单",
+      "link_to": "Garment Order",
+      "type": "DocType",
+      "doc_view": "List",
+      "color": "Grey"
+    },
+    {
+      "label": "款式工序",
+      "link_to": "Garment Order Style",
+      "type": "DocType",
+      "doc_view": "List",
+      "color": "Grey"
+    },
+    {
+      "label": "工序模板",
+      "link_to": "Garment Operation Template",
+      "type": "DocType",
+      "doc_view": "List",
+      "color": "Grey"
+    },
+    {
+      "label": "裁床工票",
+      "link_to": "Garment Bundle",
+      "type": "DocType",
+      "doc_view": "List",
+      "color": "Grey"
+    },
+    {
+      "label": "计件工资记录",
+      "link_to": "Garment Piece Entry",
+      "type": "DocType",
+      "doc_view": "List",
+      "color": "Grey"
+    },
+    {
+      "label": "销售订单",
+      "link_to": "Sales Order",
+      "type": "DocType",
+      "doc_view": "List",
+      "color": "Grey"
+    },
+    {
+      "label": "发货单",
+      "link_to": "Delivery Note",
+      "type": "DocType",
+      "doc_view": "List",
+      "color": "Grey"
+    }
+  ],
+  "content": "[{\"id\":\"garment-header\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>服装生产管理</b></span>\",\"col\":12}},{\"id\":\"garment-shortcut-0\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"服装订单\",\"col\":4}},{\"id\":\"garment-shortcut-1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"款式工序\",\"col\":4}},{\"id\":\"garment-shortcut-2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"工序模板\",\"col\":4}},{\"id\":\"garment-shortcut-3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"裁床工票\",\"col\":4}},{\"id\":\"garment-shortcut-4\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"计件工资记录\",\"col\":4}},{\"id\":\"garment-shortcut-5\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"销售订单\",\"col\":4}},{\"id\":\"garment-shortcut-6\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"发货单\",\"col\":4}}]"
+}

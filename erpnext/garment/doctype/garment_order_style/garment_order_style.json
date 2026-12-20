@@ -12,6 +12,7 @@
     "size",
     "quantity",
     "operation_template",
+    "entry_mode",
     "operations"
   ],
   "fields": [
@@ -60,6 +61,14 @@
       "label": "独立工序单价",
       "fieldtype": "Table",
       "options": "Garment Operation Rate"
+    },
+    {
+      "fieldname": "entry_mode",
+      "label": "上数方式",
+      "fieldtype": "Select",
+      "options": "订单扫码\n工票扫码",
+      "default": "订单扫码",
+      "reqd": 1
     }
   ],
   "permissions": [

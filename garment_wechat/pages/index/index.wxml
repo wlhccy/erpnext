@@ -8,11 +8,11 @@
   <view class="card">
     <view class="heading">扫码计件</view>
     <button bindtap="scan">扫描订单或工票二维码</button>
-    <view wx:if="{{order}}">{{order.title}} · {{order.order}}</view>
-    <picker wx:if="{{order}}" range="{{order.styles}}" range-key="item" value="{{styleIndex}}" bindchange="selectStyle"><view>款式　{{style.item||'请选择'}}</view></picker>
+    <view wx:if="{{order}}">{{order.title}} · {{order.order}} · {{order.status}}</view>
+    <picker wx:if="{{order}}" range="{{order.styles}}" range-key="item" value="{{styleIndex}}" bindchange="selectStyle"><view>款式　{{style.item||'请选择'}} {{style.colour}} {{style.size}}</view></picker>
     <picker wx:if="{{style}}" range="{{style.operations}}" range-key="name" value="{{operationIndex}}" bindchange="selectOperation"><view>工序　{{operation.name||'请选择'}}</view></picker>
     <view wx:if="{{operation}}" class="hint">单价 {{operation.rate}} 元 · 剩余 {{operation.remaining}} 件</view>
-    <input wx:if="{{operation}}" type="number" placeholder="完成数量" value="{{quantity}}" bindinput="quantity"/>
+    <input wx:if="{{operation}}" type="number" disabled="{{!!order.bundle}}" placeholder="完成数量" value="{{quantity}}" bindinput="quantity"/>
     <button wx:if="{{operation}}" bindtap="submit" loading="{{busy}}">确认上数</button>
   </view>
   <view class="card">

@@ -4,7 +4,8 @@ from decimal import Decimal
 from datetime import timedelta
 
 import frappe
-from frappe.utils import nowdate, cint, getdate, add_months
+from frappe.utils import nowdate, getdate, add_months
+from erpnext.garment.business import positive_quantity, split_bundles
 
 
 def validate_operations(operations):
@@ -65,8 +66,8 @@ def get_order(code):
             used = frappe.db.sql("""select coalesce(sum(quantity), 0) from `tabGarment Piece Entry`
                 where order_style=%s and operation_row=%s""", (style.name, op.name))[0][0]
             ops.append({"id": op.name, "name": op.operation_name, "rate": op.piece_rate, "remaining": style.quantity - used})
-        styles.append({"id": style.name, "item": style.item_code, "colour": style.colour, "size": style.size, "quantity": style.quantity, "operations": ops})
-    return {"order": order.name, "title": order.order_title, "status": order.status, "bundle": bundle.name if bundle else None, "styles": styles}
+        styles.append({"id": style.name, "item": style.item_code, "colour": style.colour, "size": style.size, "quantity": style.quantity, "mode": style.entry_mode or "订单扫码", "operations": ops})
+    return {"order": order.name, "title": order.order_title, "status": order.status, "bundle": bundle.name if bundle else None, "bundle_quantity": bundle.quantity if bundle else None, "styles": styles}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -74,14 +75,12 @@ def record_piece(code, style_id, operation_id, quantity, request_id):
     employee = employee_for_user()
     if not isinstance(request_id, str) or not request_id or len(request_id) > 140:
         frappe.throw("缺少有效登记编号")
+    from erpnext.garment.workflow import lock_style
     try:
-        count = int(quantity)
-        if Decimal(str(quantity)) != count or count <= 0:
-            raise ValueError
-    except (ValueError, TypeError, ArithmeticError):
-        frappe.throw("数量必须为正整数")
-    # Lock the style for concurrent entries, including entries made using bundle QR codes.
-    frappe.db.sql("select name from `tabGarment Order Style` where name=%s for update", style_id)
+        count = positive_quantity(quantity)
+    except ValueError as exc:
+        frappe.throw(str(exc))
+    order, style = lock_style(style_id)
     context = get_order(code)
     selected = next((s for s in context["styles"] if s["id"] == style_id), None)
     if not selected:
@@ -92,7 +91,9 @@ def record_piece(code, style_id, operation_id, quantity, request_id):
             frappe.throw("登记编号已被其他操作使用")
         return {"entry": existing.name, "amount": existing.amount}
     if context["status"] != "进行中":
-        frappe.throw("订单已完成")
+        frappe.throw("订单尚未投产或已完成")
+    if (style.entry_mode == "工票扫码") != bool(context["bundle"]):
+        frappe.throw("请按该款式设置的上数方式扫码，防止重复计件")
     operation = next((o for o in selected["operations"] if o["id"] == operation_id), None)
     if not operation or count > operation["remaining"]:
         frappe.throw("工序错误或上数超过剩余数量")
@@ -114,26 +115,28 @@ def record_piece(code, style_id, operation_id, quantity, request_id):
 @frappe.whitelist(methods=["POST"])
 def generate_bundles(style_id, bed_number, colour, size, quantity, bundle_size):
     manager()
-    quantity, bundle_size = cint(quantity), cint(bundle_size)
-    if quantity <= 0 or bundle_size <= 0 or not bed_number:
-        frappe.throw("请填写床号、打菲数量与每扎件数")
-    frappe.db.sql("select name from `tabGarment Order Style` where name=%s for update", style_id)
-    style = frappe.get_doc("Garment Order Style", style_id)
+    from erpnext.garment.workflow import lock_style
+    try:
+        bundles = split_bundles(quantity, bundle_size)
+    except ValueError as exc:
+        frappe.throw(str(exc))
+    if not bed_number:
+        frappe.throw("请填写床号")
+    order, style = lock_style(style_id)
+    if order.status != "进行中" or style.entry_mode != "工票扫码":
+        frappe.throw("仅进行中的工票扫码款式可打菲")
+    quantity = sum(bundles)
     style.check_permission("write")
     allocated = frappe.db.sql("select coalesce(sum(quantity),0),coalesce(max(bundle_number),0) from `tabGarment Bundle` where order_style=%s", style_id)[0]
     if allocated[0] + quantity > style.quantity:
         frappe.throw("打菲数量超过款式计划数量")
-    if (quantity + bundle_size - 1) // bundle_size > 1000:
-        frappe.throw("一次最多生成1000张工票")
     result = []
     number = allocated[1]
-    while quantity:
-        count = min(quantity, bundle_size)
+    for count in bundles:
         number += 1
         doc = frappe.get_doc({"doctype":"Garment Bundle","order_style":style_id,"bed_number":bed_number,
             "colour":colour,"size":size,"bundle_number":number,"quantity":count}).insert()
         result.append({"name":doc.name,"code":"BUNDLE:" + doc.name,"quantity":count})
-        quantity -= count
     return result
 
 

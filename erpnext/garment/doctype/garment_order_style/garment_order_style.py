@@ -1,20 +1,25 @@
 import frappe
 from frappe.model.document import Document
 from erpnext.garment.api import validate_operations
+from erpnext.garment.workflow import lock_order, verify_order_plan, styles_for
 
 class GarmentOrderStyle(Document):
     def validate(self):
+        parent = lock_order(self.garment_order)
+        if parent.status != "待投产":
+            frappe.throw("已投产订单不能修改款式或工序单价")
         if self.quantity <= 0:
             frappe.throw("款式数量必须大于零")
+        if self.entry_mode not in ("订单扫码", "工票扫码"):
+            frappe.throw("请选择上数方式")
+        previous = self.get_doc_before_save()
+        if previous and previous.garment_order != self.garment_order:
+            frappe.throw("不可更改所属订单")
         validate_operations(self.operations)
-        if not self.is_new() and frappe.db.exists("Garment Piece Entry", {"order_style": self.name}):
-            previous = self.get_doc_before_save()
-            if previous and (self.quantity != previous.quantity or self.get("item_code") != previous.item_code or self.garment_order != previous.garment_order or [(r.name, r.operation_name, r.piece_rate) for r in self.operations] != [(r.name, r.operation_name, r.piece_rate) for r in previous.operations]):
-                frappe.throw("已有计件记录，不能修改款式数量或工序单价")
-        allocated = frappe.db.sql("select coalesce(sum(quantity),0) from `tabGarment Bundle` where order_style=%s", self.name)[0][0]
-        if allocated > self.quantity:
-            frappe.throw("款式数量不得小于已打菲数量")
-        parent = frappe.get_doc("Garment Order", self.garment_order)
-        order = frappe.get_doc("Sales Order", parent.sales_order)
-        if self.item_code not in [row.item_code for row in order.items]:
-            frappe.throw("款式物料必须存在于关联销售订单")
+        others = [style for style in styles_for(parent) if style.name != self.name]
+        verify_order_plan(parent, others + [self])
+
+    def on_trash(self):
+        parent = lock_order(self.garment_order)
+        if parent.status != "待投产":
+            frappe.throw("已投产订单不能删除款式")

@@ -1,4 +1,4 @@
-name: Garment module static checks
+name: Garment business checks
 on:
   push:
     branches: ["codex/garment-industry"]
@@ -24,3 +24,6 @@ jobs:
           python -c 'import pathlib,json; [json.loads(p.read_text()) for p in pathlib.Path("erpnext/garment").rglob("*.json")]'
       - name: Check JavaScript syntax
         run: find erpnext/garment garment_wechat -name '*.js' -exec node --check {} \;
+
+      - name: Run garment business rule tests
+        run: python -m unittest discover -s erpnext/garment -p test_business.py

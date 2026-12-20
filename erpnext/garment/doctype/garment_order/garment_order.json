@@ -10,6 +10,7 @@
     "sales_order",
     "company",
     "status",
+    "progress_html",
     "photo_upload",
     "notes"
   ],
@@ -27,7 +28,8 @@
       "fieldtype": "Link",
       "options": "Sales Order",
       "reqd": 1,
-      "in_list_view": 1
+      "in_list_view": 1,
+      "unique": 1
     },
     {
       "fieldname": "company",
@@ -41,8 +43,8 @@
       "fieldname": "status",
       "label": "状态",
       "fieldtype": "Select",
-      "options": "进行中\n已完成",
-      "default": "进行中",
+      "options": "待投产\n进行中\n已完成",
+      "default": "待投产",
       "read_only": 1
     },
     {
@@ -54,6 +56,11 @@
       "fieldname": "notes",
       "label": "备注",
       "fieldtype": "Small Text"
+    },
+    {
+      "fieldname": "progress_html",
+      "label": "订单进度与工序成本",
+      "fieldtype": "HTML"
     }
   ],
   "permissions": [

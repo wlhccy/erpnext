@@ -1,6 +1,45 @@
 frappe.ui.form.on("Garment Order", {
     refresh(frm) {
         if (frm.is_new()) return;
+        const workflow = "erpnext.garment.workflow.";
+        frappe.call(workflow + "order_progress", {order_name: frm.doc.name}).then(response => {
+            const progress = response.message;
+            const wrapper = frm.fields_dict.progress_html.$wrapper.empty();
+            wrapper.append($("<p>").text("整体进度 " + progress.percent + "%　计划工序成本 " + progress.expected_cost + " 元　已登记计件 " + progress.earned + " 元"));
+            const table = $("<table>").addClass("table table-bordered");
+            table.append($("<tr>").append(["款式","上数方式","计划件数","工序","完成","剩余","计件金额"].map(value => $("<th>").text(value))));
+            progress.styles.forEach(style => style.operations.forEach(operation => table.append($("<tr>").append(
+                [style.item,style.mode,style.quantity,operation.name,operation.done,operation.remaining,operation.earned].map(value => $("<td>").text(value))
+            ))));
+            wrapper.append(table);
+        });
+        if (frm.doc.status === "待投产") {
+            frm.add_custom_button("导入销售订单款式", () => frappe.prompt([
+                {fieldname:"template_name",label:"默认工序模板",fieldtype:"Link",options:"Garment Operation Template",reqd:1},
+                {fieldname:"entry_mode",label:"上数方式",fieldtype:"Select",options:"订单扫码\n工票扫码",default:"订单扫码",reqd:1}
+            ], async values => {
+                const result = await frappe.call(workflow+"import_sales_order",{order_name:frm.doc.name,...values});
+                frappe.show_alert("已导入 "+result.message.length+" 个款式");
+                frm.reload_doc();
+            }));
+            frm.add_custom_button("确认投产", () => frappe.confirm("确认投产？投产后锁定订单款式及工序单价。", async () => {
+                await frappe.call(workflow+"release_order",{order_name:frm.doc.name});
+                frm.reload_doc();
+            }));
+        }
+        if (frm.doc.status === "进行中") {
+            frm.add_custom_button("完成结单", () => frappe.confirm("确认结单？所有款式工序必须全部完成。", async () => {
+                await frappe.call(workflow+"complete_order",{order_name:frm.doc.name});
+                frm.reload_doc();
+            }));
+        }
+        if (frm.doc.status === "已完成") {
+            frm.add_custom_button("生成发货单", async () => {
+                const response = await frappe.call(workflow+"prepare_delivery",{order_name:frm.doc.name});
+                const documents = frappe.model.sync(response.message);
+                frappe.set_route("Form", documents[0].doctype, documents[0].name);
+            });
+        }
         frm.add_custom_button("订单二维码", () => frappe.call("erpnext.garment.api.qr_image", {doctype: frm.doctype, name: frm.doc.name}).then(r => {
             const dialog = new frappe.ui.Dialog({title: "订单二维码", fields: [{fieldtype: "HTML", fieldname: "qr"}]});
             dialog.fields_dict.qr.$wrapper.append($("<img>").attr("src", r.message).css("max-width", "280px"));

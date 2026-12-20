@@ -32,7 +32,7 @@ class TestGarmentBusiness(TestCase):
         a = [SimpleNamespace(name="a1",operation_name="锁边",piece_rate="0.30"),
              SimpleNamespace(name="a2",operation_name="折边",piece_rate="0.45")]
         b = [SimpleNamespace(name="b1",operation_name="钉扣",piece_rate="1.20")]
-        progress = operation_progress(25,a,{"a1":25,"a2":10})
+        progress = operation_progress(25,a,{"a1":25.0,"a2":10.0})
         self.assertEqual(progress["percent"],70)
         self.assertFalse(progress["complete"])
         self.assertEqual(progress["earned"], Decimal("12.00"))

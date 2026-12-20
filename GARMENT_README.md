@@ -4,7 +4,7 @@
 
 ## 安装与部署
 
-需要同版本 Frappe v15、ERPNext v15 和 Frappe HRMS v15（Employee 员工档案）。使用已有测试 Bench，备份站点，再将 ERPNext 切换到本仓库的 `codex/garment-industry` 分支，执行 `bench setup requirements`、`bench --site <test-site> migrate`、`bench build --app erpnext`、重启 Bench。二维码生成依赖 Python qrcode 和 Pillow；如果环境缺少，安装到 Bench 虚拟环境。
+需要同版本 Frappe v15、ERPNext v15（Employee 员工档案）；如需正式工资单及工资过账，另部署 Frappe HRMS v15。使用已有测试 Bench，备份站点，再将 ERPNext 切换到本仓库的 `codex/garment-industry` 分支，执行 `bench setup requirements`、`bench --site <test-site> migrate`、`bench build --app erpnext`、重启 Bench。二维码生成依赖 Python qrcode 和 Pillow；如果环境缺少，安装到 Bench 虚拟环境。
 
 ## 工作流程
 
@@ -28,3 +28,7 @@
 - 图片拖拽上传、二维码打印、打菲尾扎、微信真机和 ERPNext/HRMS 集成须在测试站点验证。
 
 GPL-3.0，与 ERPNext 上游许可证保持一致。
+
+## 数据库级业务验收
+
+在 ERPNext 测试站点执行 `bench --site <test-site> run-tests --doctype 'Garment Order'`。该用例创建真实销售订单、模板与款式，执行投产、两种扫码、分扎、重复/超数校验、工资汇总、结单和发货单映射。请使用测试数据库，勿在生产站运行测试。

@@ -1,6 +1,7 @@
 const {baseUrl} = require("./config");
 App({
   session: "",
+  csrfToken: "",
   request(method, data = {}, httpMethod = "GET") {
     return new Promise((resolve, reject) => {
       if (!baseUrl.startsWith("https://")) return reject(new Error("请先配置 ERPNext HTTPS 地址"));
@@ -8,7 +9,7 @@ App({
         url: baseUrl + "/api/method/" + method,
         method: httpMethod,
         data,
-        header: {"content-type":"application/json", Cookie:this.session},
+        header: {"content-type":"application/json", Cookie:this.session, "X-Frappe-CSRF-Token":this.csrfToken},
         success: res => {
           if (res.statusCode >= 400) return reject(new Error(res.data.message || "操作失败，请检查账号或订单状态"));
           if (method === "login") {

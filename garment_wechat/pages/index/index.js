@@ -7,7 +7,7 @@ Page({
   error(e){wx.showToast({title:e.message||"操作失败",icon:"none"})},
   async login(){
     this.setData({busy:true});
-    try{await app.request("login",{usr:this.data.username,pwd:this.data.password},"POST");this.setData({loggedIn:true,password:""});}
+    try{await app.request("login",{usr:this.data.username,pwd:this.data.password},"POST");const session = await app.request("erpnext.garment.api.employee_session");app.csrfToken=session.csrf_token;this.setData({loggedIn:true,password:""});}
     catch(e){this.error(e)}finally{this.setData({busy:false})}
   },
   scan(){

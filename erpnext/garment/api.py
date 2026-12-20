@@ -37,6 +37,13 @@ def check_company(order, employee):
 
 
 @frappe.whitelist()
+def employee_session():
+    from frappe.sessions import get_csrf_token
+    employee = employee_for_user()
+    return {"employee": employee.name, "csrf_token": get_csrf_token()}
+
+
+@frappe.whitelist()
 def get_order(code):
     employee = employee_for_user()
     kind, sep, name = code.partition(":")
@@ -65,13 +72,13 @@ def get_order(code):
 @frappe.whitelist(methods=["POST"])
 def record_piece(code, style_id, operation_id, quantity, request_id):
     employee = employee_for_user()
-    if not request_id or len(request_id) > 140:
+    if not isinstance(request_id, str) or not request_id or len(request_id) > 140:
         frappe.throw("缺少有效登记编号")
     try:
         count = int(quantity)
         if Decimal(str(quantity)) != count or count <= 0:
             raise ValueError
-    except (ValueError, TypeError):
+    except (ValueError, TypeError, ArithmeticError):
         frappe.throw("数量必须为正整数")
     # Lock the style for concurrent entries, including entries made using bundle QR codes.
     frappe.db.sql("select name from `tabGarment Order Style` where name=%s for update", style_id)

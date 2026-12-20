@@ -11,6 +11,9 @@ class GarmentOrderStyle(Document):
             previous = self.get_doc_before_save()
             if previous and (self.quantity != previous.quantity or self.get("item_code") != previous.item_code or self.garment_order != previous.garment_order or [(r.name, r.operation_name, r.piece_rate) for r in self.operations] != [(r.name, r.operation_name, r.piece_rate) for r in previous.operations]):
                 frappe.throw("已有计件记录，不能修改款式数量或工序单价")
+        allocated = frappe.db.sql("select coalesce(sum(quantity),0) from `tabGarment Bundle` where order_style=%s", self.name)[0][0]
+        if allocated > self.quantity:
+            frappe.throw("款式数量不得小于已打菲数量")
         parent = frappe.get_doc("Garment Order", self.garment_order)
         order = frappe.get_doc("Sales Order", parent.sales_order)
         if self.item_code not in [row.item_code for row in order.items]:

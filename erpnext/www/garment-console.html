@@ -11,11 +11,14 @@ main{margin-left:var(--rail)}body.fold aside{display:none}body.fold main{margin:
 #page{padding:10px}.panel{padding:20px;background:white;border:1px solid var(--line);border-radius:5px;box-shadow:0 3px 12px #1c305012;min-width:0;margin-bottom:10px}.split{display:grid;grid-template-columns:minmax(205px,24%) minmax(0,1fr);gap:10px;align-items:start}.filters,.bar,.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.filters{gap:17px 22px;margin-bottom:20px}.filters label{display:flex;align-items:center;gap:12px;font-weight:600;color:#60646c}.filters input,.filters select{width:185px;font-weight:400}.bar{margin-bottom:14px;gap:8px}.bar button{padding:5px 11px}.scroll{overflow:auto;max-height:calc(100vh - 268px)}table{border-collapse:separate;border-spacing:0;width:100%;text-align:left;white-space:nowrap}td,th{padding:11px 13px;border-bottom:1px solid var(--line);max-width:320px;overflow:hidden;text-overflow:ellipsis}th{background:#f6f7fa;color:#606771;position:sticky;top:0}tr:hover td{background:#f3f8ff}td img,.thumb{width:50px;height:50px;object-fit:contain;vertical-align:middle}.muted,small{color:#8692a5}.empty{text-align:center;padding:48px;color:#8791a4}.sub{display:flex;gap:18px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow:auto}.sub button{border:0;border-radius:0;padding:8px 0;white-space:nowrap}.sub .on{color:var(--blue);border-bottom:2px solid var(--blue)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px}.tile{padding:18px;border:1px solid var(--line);text-align:left;border-radius:5px;background:white}.tile strong{display:block;font-size:24px;color:var(--blue);margin-top:10px}.tile img{width:100%;height:155px;object-fit:contain;background:#f7f9fb}.side button{width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);padding:12px}.side input{width:100%;margin:8px 0}h3{font-size:16px;margin:0 0 16px}dialog{border:0;border-radius:6px;width:min(94vw,1400px);height:91vh;padding:0}dialog::backdrop{background:#18243d66}dialog iframe{width:100%;height:calc(100% - 51px);border:none}.error{color:#ba342b;padding:16px}progress{accent-color:var(--blue)}.screen{background:#0c2043;color:#ebf4ff;min-height:80vh;padding:26px}.screen td,.screen th,.screen .tile{background:#122f59;color:white;border-color:#28466e}.screen strong,.screen a{color:#5cdbff}
 @media(max-width:760px){body{--rail:134px}main{margin:0}aside{top:50px}header{gap:5px;font-size:12px}.account{display:none}.split{display:block}.panel{padding:12px}.filters label,.filters input{width:100%}.filters label{white-space:nowrap}.grid{grid-template-columns:1fr 1fr}.scroll{max-height:60vh}}
 #drop{display:flex;align-items:center;justify-content:center;gap:15px;color:var(--blue);cursor:pointer;border:1px dashed #98bfff;padding:14px;background:#f5faff;margin-bottom:16px}.plan{border-top:1px solid var(--line);padding:20px 0}.qty{width:100px}.sheet{margin-bottom:20px}textarea{width:100%;font:inherit;min-height:100px;border:1px solid var(--line);padding:12px}#notice{color:#bc4217;cursor:pointer}#labelprint{width:350px;height:auto;text-align:center;padding:15px}#labelqr{width:240px;display:block;margin:auto}#editor header{position:sticky;top:0;z-index:2}#editor .op input{max-width:40%}@media print{body:has(#labelprint[open])>:not(#labelprint),#labelprint button{display:none}#labelprint{position:static;display:block}#labelprint:not([open]){display:none}}#record{width:min(1240px,96vw);height:94vh;background:#f4f6fa;color:#323844}#record>header{position:sticky;top:0;z-index:5;padding:0 18px;box-shadow:0 2px 6px #22304b0b}#recordBack{font-size:14px;color:var(--blue)}#recordBody{padding:14px}.recordTools,.recordSection{background:white;border:1px solid var(--line);border-radius:5px;margin-bottom:12px;padding:16px 20px}.recordTools strong{font-size:17px;overflow-wrap:anywhere}.recordSection h3{border-left:3px solid var(--blue);padding-left:10px;font-size:15px;line-height:18px}.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}.facts>div{display:flex;min-height:46px;align-items:stretch;background:white}.facts span{padding:12px;flex:0 0 100px;background:#f7f9fc;color:#636d7a}.facts b{display:flex;align-items:center;flex:1;min-width:0;padding:9px 13px;font-weight:400;overflow-wrap:anywhere;white-space:pre-wrap}.facts input,.facts select{width:100%}.facts>div:has(textarea),.facts>div:only-child{grid-column:1/-1}.facts img{width:104px;height:104px}.recordLink{background:none;border:0;padding:4px 6px;color:var(--blue);overflow-wrap:anywhere;text-align:left}.recordSection .empty{padding:18px}.recordSection .scroll{max-height:360px}.recordSection .editOp input{flex:1}.recordSection form input{max-width:120px}#page .scroll td:last-child,#page .scroll th:last-child{position:sticky;right:0;background:white;box-shadow:-3px 0 5px #2434570a}#page .scroll th:last-child{background:#f6f7fa;z-index:2}#page .screen .scroll td:last-child,#page .screen .scroll th:last-child{background:#122f59}#page .screen .recordLink{color:#5cdbff}#recordNotice:not(:empty){position:sticky;top:50px;background:white;z-index:2}
-@media(max-width:950px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){ #record{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}#recordBody{padding:7px}.recordSection,.recordTools{padding:12px}.facts{grid-template-columns:1fr}.facts span{flex-basis:90px}#record>header{padding:0 6px;gap:5px}#record>header a{font-size:11px}#page .scroll td:last-child{max-width:112px;white-space:normal}.recordSection .editOp input{width:35%}}</style></head><body>
+@media(max-width:950px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){ #record{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}#recordBody{padding:7px}.recordSection,.recordTools{padding:12px}.facts{grid-template-columns:1fr}.facts span{flex-basis:90px}#record>header{padding:0 6px;gap:5px}#record>header a{font-size:11px}#page .scroll td:last-child{max-width:112px;white-space:normal}.recordSection .editOp input{width:35%}}body{--blue:#136ef8;--line:#e6e9ef;color:#606266;font:14px/1.5 "Helvetica Neue",Helvetica,"PingFang SC","Microsoft YaHei",sans-serif}button{font-size:12px;padding:7px 15px}input::placeholder{color:#c0c4cc}aside{z-index:12}.brand{font-size:14px;height:50px}aside button,summary{font-size:14px;height:56px}nav>button{gap:14px}aside details button{height:54px}.brand svg{stroke-width:2.4}main>header{box-shadow:0 1px 4px #00152914;position:relative;color:#303133}#crumb{word-spacing:6px}#crumb span{color:#97a8be}#tabs{height:34px;box-shadow:0 1px 3px #0000000d}#tabs button{height:26px;padding:0 8px}#guide{font-size:12px;padding:5px 15px}.avatar{height:40px;width:40px;text-align:center;font-size:20px;padding:5px}.who{font-size:12px;line-height:18px;max-width:145px;overflow:hidden;text-overflow:ellipsis}#full{font-size:22px;color:#606266}#fold{color:#111}#helpBox,#workBox{width:min(610px,94vw);height:auto;max-height:90vh;color:#606266}#helpBox article,#workBody{padding:20px}#workBody textarea{margin:12px 0}#workBody input{max-width:100%}#workBody .bar{margin-top:16px;justify-content:flex-end}
+@media(min-width:761px){body.slim{--rail:54px}body.slim aside{overflow:visible}body.slim .brand{font-size:0;gap:0}body.slim nav>button,body.slim summary{padding:0;flex-direction:column;justify-content:center;gap:3px;font-size:12px}body.slim summary:after{display:none}body.slim details[open] summary{background:#acd0ff;color:var(--blue)}body.slim details button{display:none}body.slim details.fly button{display:block;padding:0 20px;text-align:left;font-size:12px}body.slim details.fly .submenu{position:fixed;left:54px;background:var(--blue);color:white;box-shadow:0 2px 12px #0002;width:196px;max-height:95vh;overflow:auto;border-left:5px solid white}body.slim aside svg{stroke-width:2}body.slim #page.work{padding:20px 10px 10px 4px}}
+#page.work{padding:20px 10px}#page.work.cut{padding:10px 10px 10px 4px;background:white}.work .panel{padding:20px;box-shadow:none;border:0;border-radius:6px}.work.cut .panel{padding:0}.fline{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-bottom:11px}.fline label{display:flex;align-items:center;gap:12px;font-weight:600;white-space:nowrap}.fline input,.fline select{width:187px;height:32px;font-size:13px;padding:0 14px;font-weight:400}.fline select{background:#fff;color:#606266}.fline input:focus,.fline select:focus{outline:1px solid var(--blue)}.fline .switch{appearance:none;width:40px;height:20px;border:0;border-radius:20px;background:#dcdfe6;padding:2px;margin:0;cursor:pointer}.switch:checked{background:var(--blue)}.switch:before{display:block;content:"";background:white;border-radius:50%;width:16px;height:16px}.switch:checked:before{margin-left:auto}.dates{border:1px solid #dcdfe6;border-radius:4px;display:flex;align-items:center;height:32px;font-weight:400;padding:0 8px;gap:5px}.dates input{border:0;width:153px;height:28px}.work .recordLink{font-size:14px}.work .toolbar,.pages,.mode,.work .cmd{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.work .toolbar{margin-bottom:10px;gap:12px}.work .cmd{gap:5px}.work .toolbar button{white-space:nowrap;padding:5px 15px;height:28px}.work .pages{margin-left:auto;gap:10px;font-size:13px}.work .pages button,.work .pages input{min-width:30px;padding:0 7px;text-align:center;height:28px}.work .pages select{padding:3px 10px;height:28px;font-size:13px}.pages input{width:46px}.pages button:not(.active){background:#f4f4f5;border:0}.work .round{border-radius:50%;border:1px solid #dcdfe6!important;background:white!important}.mode{gap:0}.mode button{border-radius:0;margin-left:-1px}.mode button:first-child{border-radius:4px 0 0 4px}.mode button:last-child{border-radius:0 4px 4px 0}.work .warn,.work .gray,.work .red{color:white;border:0;background:#ffb710}.work .gray{background:#909399}.work .red{background:#f95050}.stats{display:flex;flex-wrap:wrap;gap:20px;margin:10px 0}.stats button{flex:0 1 310px;height:50px;color:white;font-size:14px;font-weight:600;border:0;border-radius:6px;background:linear-gradient(120deg,#ff9e9f,#ff6565)}.stats button:nth-child(2){background:linear-gradient(120deg,#9ed6ff,#3ca9ff)}.stats button:nth-child(3){background:linear-gradient(120deg,#ffb67f,#ff8123)}.stats button:nth-child(4){background:linear-gradient(120deg,#95dfbb,#28b985)}.stats button.chosen{box-shadow:0 0 0 2px white,0 0 0 4px #478de8}.jobs{overflow:auto}.job{display:grid;grid-template-columns:100px 300px 150px minmax(245px,1fr);min-width:795px;border:2px solid #f2f2f2;min-height:150px;margin:10px 0 20px;color:#303133}.job>div{border-right:2px solid #f2f2f2;padding:5px 10px;line-height:25px;overflow-wrap:anywhere}.job .art{padding:0;position:relative;background:#e3e3e3;text-align:center}.art input{position:absolute;left:0;top:0}.job .art img{width:100%;height:96px;object-fit:contain}.art small{display:block;font-size:12px;background:#f5f5f6;margin:2px 6px;line-height:18px}.job .recordLink{padding:0}.job .r{float:right}.job .twins{display:grid;grid-template-columns:1fr 1fr;gap:4px}.job .remark{color:#f33;padding-left:5px}.job .steps{display:flex;flex-wrap:wrap;align-content:center;gap:14px}.steps progress{display:block;width:112px;height:10px}.steps small{float:right;padding-left:6px}.cutTabs{display:flex;background:#f5f7fa;border:1px solid #dcdfe6;overflow:auto}.cutTabs button{background:none;border:0;font-size:14px;color:#909399;padding:10px 20px;white-space:nowrap}.cutTabs button.on{background:white;color:var(--blue);border-inline:1px solid #dcdfe6;border-radius:0}.cutBox{padding:15px;border:1px solid #dcdfe6;border-top:0}.cutBox .toolbar{background:#f8f8fa;border:1px solid #e5e7eb;padding:6px}.cutBox b{color:var(--blue)}.work .scroll{max-height:62vh}.work td,.work th{text-align:center;border-right:1px solid #e2e5ea;min-width:80px;white-space:normal;overflow-wrap:anywhere}.work table{border:1px solid var(--line)}.work td{height:92px}.work th{height:44px;color:#555d6c;background:#f8f8fa}.work .tag{border:1px solid #e7e7e9;background:#f4f4f5;color:#909399;font-size:12px;padding:5px 9px;border-radius:4px;white-space:nowrap}.work .tag.green{background:#e9faf1;color:#35bf7b;border-color:#ceefdb}.work .scroll td:last-child{min-width:140px}.work .long{min-width:172px}.work .scroll .recordLink{padding:3px}.work .cutHint{color:#f33}.work .cutHint em{color:black;font-style:normal}
+.dash{display:grid;grid-template-columns:58fr 42fr;gap:15px;max-width:1265px}.dash section{background:white;border-radius:6px;min-width:0}.dash h3{display:flex;align-items:center;gap:12px;color:#303133;padding:14px 16px;border-bottom:1px solid #ebeef5;flex-wrap:wrap}.dash .news{grid-row:1/3;grid-column:2;align-self:start;min-height:374px}.dash .tasks,.dash .shortcuts{min-height:257px}.quick{display:flex;gap:12px;padding:0 16px 16px;flex-wrap:wrap}.quick button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;width:120px;min-height:99px;border-radius:8px;border-color:#ebeef5}.quick svg{stroke:var(--blue);fill:none;stroke-width:1.8;width:26px;height:26px}.blank{display:grid;place-items:center;height:270px;color:#909399}.blank svg{display:block;margin:0 auto 18px;width:160px}.dash #news{padding:0 16px}.dash .quick button:hover{border-color:var(--blue)}@media(max-width:760px){.dash{display:block}.dash section{margin-bottom:10px}.fline label{width:100%;justify-content:space-between}.dates input{width:96px;padding:0}.work .panel,.cutBox{padding:8px}.stats{gap:8px}.stats button{flex:1 1 42%;padding:4px}.work .pages{gap:4px;margin-left:0}.work .toolbar button{padding:4px 7px}.work .mode button{font-size:11px}#page.work{padding:6px}.who{display:none}.quick button{width:94px}#guide{padding:4px}#crumb{font-size:12px;word-spacing:0}}</style></head><body>
 <aside><div class="brand"><svg viewBox="0 0 24 24"><path d="M8 3 2 6l2 5 3-1v11h10V10l3 1 2-5-6-3c-1 4-7 4-8 0Z"/></svg>服装 ERP</div><nav></nav></aside>
-<main><header><button id="fold" title="收起或展开菜单">☰</button><div id="crumb"></div><a class="push" href="/app/garment">ERPNext</a><button id="full" title="全屏">⛶</button><span class="avatar">{{ username[0]|e }}</span><span class="account">{{ username|e }}</span></header><div id="tabs"></div><div id="page"></div></main>
+<main><header><button id="fold" title="收起或展开菜单">☰</button><div id="crumb"></div><button id="guide" class="primary push">❔ 帮助中心</button><button id="full" title="全屏">⛶</button><span class="avatar">{{ username[0]|e }}</span><div class="who"><span class="account">{{ username|e }}</span><br><a href="/app/garment">服装 ERP ▾</a></div></header><div id="tabs"></div><div id="page"></div></main>
 <dialog><header><b id="title"></b><a class="push" target="_blank" rel="noopener" id="external">独立打开</a><button id="close">关闭 ×</button></header><iframe title="业务单据"></iframe></dialog>
-<dialog id="editor"></dialog><dialog id="labelprint"><img id="labelqr" alt="扫码上数"><h3 id="labelname"></h3><button onclick="window.print()">打印二维码</button> <button onclick="this.closest('dialog').close()">关闭</button></dialog><dialog id="record"><header><button id="recordBack">‹ 返回列表</button><b id="recordTitle"></b><a id="advanced" class="push" target="_blank" rel="noopener">ERPNext 原单 ↗</a></header><div id="recordBody"></div></dialog><script>
+<dialog id="editor"></dialog><dialog id="labelprint"><img id="labelqr" alt="扫码上数"><h3 id="labelname"></h3><button onclick="window.print()">打印二维码</button> <button onclick="this.closest('dialog').close()">关闭</button></dialog><dialog id="record"><header><button id="recordBack">‹ 返回列表</button><b id="recordTitle"></b><a id="advanced" class="push" target="_blank" rel="noopener">ERPNext 原单 ↗</a></header><div id="recordBody"></div></dialog><dialog id="workBox"><header><b id="workTitle"></b><button class="push" id="workClose">×</button></header><div id="workBody"></div></dialog><script>
 const csrf={{ csrf|tojson }};
 {% raw %}
 const $=q=>document.querySelector(q), page=$('#page'), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -29,14 +32,21 @@ const groups={
 设置:'打印中心 权限管理 系统设置'};
 const icons=['M3 20V4m0 16h18M7 16v-5m5 5V5m5 11V8','M8 3 2 6l2 5 3-1v11h10V10l3 1 2-5-6-3c-1 4-7 4-8 0Z','M3 21V3h4v9l7-5v5l7-5v14ZM8 16h1m5 0h1','M2 9l10-6 10 6v12H2ZM6 21V11h12v10M6 15h12','M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M8 7l4 5 4-5m-8 5h8m-8 3h8m-4-3v6','M3 3h4v18H3zM10 3h4v18h-4zM16 4l4-1 3 17-4 1z','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0m-6 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0M12 1v3m0 16v3M1 12h3m16 0h3'];
 const menu=n=>'<button data-go="'+n+'">'+n+'</button>';
-$('nav').innerHTML=menu('首页')+Object.entries(groups).map(([k,v],i)=>'<details><summary><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg>'+k+'</summary>'+v.split(' ').map(menu).join('')+'</details>').join('');
+$('nav').innerHTML='<button data-go="首页"><svg viewBox="0 0 24 24"><path d="M2 11 12 2l10 9h-3v10h-5v-7h-4v7H5V11Z" fill="currentColor"/></svg>首页</button>'+Object.entries(groups).map(([k,v],i)=>'<details><summary><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg>'+k+'</summary><div class="submenu">'+v.split(' ').map(menu).join('')+'</div></details>').join('');
 const routes=['首页',...Object.values(groups).join(' ').split(' ')];
 let tabs=['首页'], current='', version=0, states={}, timer;
 const slug=d=>d.toLowerCase().replaceAll(' ','-'), url=(d,n)=>'/app/'+slug(d)+(n?'/'+encodeURIComponent(n):'');
 function show(title,path){$('#title').textContent=title;$('#external').href=path;$('iframe').src=path;$('dialog:first-of-type').showModal()}
 $('#close').onclick=()=>$('dialog:first-of-type').close();
 $('dialog:first-of-type').onclose=()=>{$('iframe').src='about:blank';render()};
-$('#fold').onclick=()=>document.body.classList.toggle('fold');
+document.body.classList.toggle('slim',innerWidth>=761&&innerWidth<1550);
+$('#fold').onclick=()=>document.body.classList.toggle(innerWidth<761?'fold':'slim');
+document.querySelectorAll('nav details').forEach(el=>{
+ const reveal=()=>{if(!document.body.classList.contains('slim')||innerWidth<761)return;
+ el.open=true;el.classList.add('fly');const box=el.querySelector('.submenu');box.style.top=Math.max(0,Math.min(innerHeight-box.offsetHeight-6,el.getBoundingClientRect().top))+'px'};
+ el.onmouseenter=reveal;el.onmouseleave=()=>{el.classList.remove('fly');if(document.body.classList.contains('slim'))el.open=!!el.querySelector('.selected')};
+ el.querySelector('summary').onclick=e=>{if(innerWidth>760&&document.body.classList.contains('slim')){e.preventDefault();reveal()}}
+});
 $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 if(innerWidth<761)document.body.classList.add('fold');
 function navigate(n){
@@ -45,9 +55,10 @@ function navigate(n){
  if(!tabs.includes(n))tabs.push(n);
  const item=$('nav [data-go="'+n+'"]'),parent=item.closest('details');
  if(parent)parent.open=true;
+ document.querySelectorAll('nav details').forEach(el=>{el.classList.remove('fly');if(document.body.classList.contains('slim'))el.open=el===parent});
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('selected',b===item));
  item.scrollIntoView({block:'nearest'});
- $('#crumb').textContent=parent?'首页  /  '+parent.querySelector('summary').textContent+'  /  '+n:'首页';
+ $('#crumb').innerHTML=(parent?'首页 / '+esc(parent.querySelector('summary').textContent)+' / ':'')+'<span>'+esc(n)+'</span>';
  document.title=n+' · 服装 ERP';
  $('#tabs').innerHTML=tabs.map(t=>'<button data-go="'+t+'" class="'+(n===t?'active':'')+'">'+(n===t?'●  ':'')+t+(t==='首页'?'':'<span data-remove="'+t+'">×</span>')+'</button>').join('');
  $('#tabs .active').scrollIntoView({block:'nearest',inline:'nearest'});render()
@@ -106,6 +117,8 @@ layout('Role','角色详情',['角色设置','role_name:角色名称 desk_access
 layout('Print Format','打印模板',['模板信息','doc_type:单据类型 standard:标准模板 print_format_type:格式类型 disabled:停用 default_print_language:打印语言 font:字体 font_size:字号']);
 layout('Company','公司设置',['基本资料','company_name:公司名称 abbr:简称 country:国家 default_currency:本位币 tax_id:税号'],['默认账户','default_bank_account:银行账户 default_cash_account:现金账户 default_receivable_account:应收账户 default_payable_account:应付账户']);
 layout('Work Order','生产工单',['工单进度','production_item:款号 bom_no:物料清单 status:状态 qty:计划生产 produced_qty:已生产 planned_start_date:计划开始 planned_end_date:计划结束'],['仓库','source_warehouse:原料仓 wip_warehouse:在制品仓 fg_warehouse:成品仓']);
+layout('ToDo','任务详情',['任务资料','description:内容 status:状态 allocated_to:负责人 date:日期']);
+layout('Notification Log','消息通知',['通知内容','subject:主题 creation:时间 email_content:正文']);
 const refs={garment_order:'Garment Order',order_style:'Garment Order Style',style:'Garment Style Master',style_master:'Garment Style Master',bundle:'Garment Bundle',operation_template:'Garment Operation Template',item_code:'Item',item:'Item',bom_no:'BOM',warehouse:'Warehouse',employee:'Employee',sales_order:'Sales Order',work_order:'Work Order',material_request:'Material Request',customer:'Customer',supplier:'Supplier'};
 const recordButton=(type,name,label)=>'<button class="recordLink" data-record="'+esc(type)+'" data-name="'+esc(name)+'">'+esc(label||name)+'</button>';
 function tableOf(rows,cols,kind){
@@ -417,12 +430,169 @@ function draw(n,s,data,left){
  };
  refresh()
 }
+const popup=$('#workBox'), bodyBox=$('#workBody');
+function pop(label,html){$('#workTitle').textContent=label;bodyBox.innerHTML=html;if(!popup.open)popup.showModal()}
+function instructions(){
+ pop('帮助中心','<h3>生产单</h3><p>先提交销售单，再从生产单导入款式，核对规格和工价后投产。</p><h3>裁床管理</h3><p>选择工票扫码款式，点击裁床编菲，输入床号、本次件数、每扎件数。到裁床明细打印二维码。</p><h3>生产进度</h3><p>按订单查看各款式，按裁床或扎号查看工票。勾选后可指定车缝组、设置加急。点击上数详情核对各道工序的完成情况。</p><a href="/app/garment">ERPNext 工作台 ↗</a>')
+}
+$('#guide').onclick=instructions;
+$('#workClose').onclick=()=>popup.close();
+const icon=path=>'<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>';
+const blank=text=>'<div class="blank"><div style="text-align:center"><svg viewBox="0 0 160 155"><ellipse cx="80" cy="149" rx="78" ry="6" fill="#f6f7fa"/><path fill="#e8eaee" d="M25 76 6 100h24L70 20l54 20-17 36"/><path fill="#f5f6f8" d="M28 75h80v72H28z"/><path fill="#dfe1e7" d="M108 75h27v72h-27z"/><path fill="#eceef2" d="m6 64 26-61 104 43-24 48-6-19H28z"/><path fill="#f7f8fa" d="M107 75h28l25 25h-35zM32 3 95 9l41 37z"/></svg>'+text+'</div></div>';
+async function dashboard(id){
+ const quickStore='garment.shortcuts.'+$('.account').textContent;
+ let shortcuts=JSON.parse(localStorage.getItem(quickStore)||'[]').filter(n=>routes.includes(n));
+ const tasks=[['抄送未读','M2 4h20v16H2zM2 4l10 10L22 4','Notification Log'],['我提交的','M5 5h14v16H5zM9 2h6v5H9zM8 11h8m-8 5h8','Sales Order'],['我经办的','M5 21V9h2v12zm6 0V3h2v18zm6 0V6h2v15z','ToDo'],['待付款','M2 4h15v4H2zm0 4h20v13H2zm13 5h7v4h-7z','Purchase Invoice'],['我的任务','M3 19h18l-2-3V9a7 7 0 0 0-14 0v7zM10 22h4','ToDo']];
+ page.innerHTML='<div class="dash"><section class="tasks"><h3>我的代办事项<span class="push"></span>'+make('Notification','发布公告')+'</h3><div class="quick">'+tasks.map(([l,path,d],i)=>'<button data-task="'+i+'">'+icon(path)+l+'</button>').join('')+'</div></section><section class="shortcuts"><h3>我的快捷入口<span class="push"></span>'+make('Journal Entry','其他费用')+make('Payment Entry','费用报销')+make('Journal Entry','扣款')+'<button class="primary" id="pin">添加快捷入口</button></h3><div id="pins"></div></section><section class="news"><h3>消息通知</h3><div id="news"></div></section></div>';
+ function paintPins(){$('#pins').innerHTML=shortcuts.length?'<div class="quick">'+shortcuts.map(go).join('')+'</div>':blank('暂无快捷入口')}
+ paintPins();$('#pin').onclick=()=>{pop('添加快捷入口','<div class="row">'+routes.slice(1).map(n=>'<label><input type="checkbox" value="'+n+'" '+(shortcuts.includes(n)?'checked':'')+'>'+n+'</label>').join('')+'</div><div class="bar"><button class="primary" id="keep">保存</button></div>');$('#keep').onclick=()=>{shortcuts=[...bodyBox.querySelectorAll('input:checked')].map(e=>e.value);localStorage.setItem(quickStore,JSON.stringify(shortcuts));paintPins();popup.close()}};
+ document.querySelectorAll('[data-task]').forEach(el=>el.onclick=async()=>{
+  const i=+el.dataset.task,[label,,d]=tasks[i],user=$('.account').textContent;
+  const fields=[{subject:'通知',creation:'时间'},{name:'订单号',customer:'客户',status:'状态'},{description:'内容',status:'状态'},{supplier:'供应商',outstanding_amount:'待付款',currency:'币种'},{description:'内容',date:'日期',status:'状态'}][i];
+  const filters=[[['for_user','=',user],['read','=',0]],[['owner','=',user],['docstatus','=',1]],[['modified_by','=',user]],[['docstatus','=',1],['outstanding_amount','>',0]],[['allocated_to','=',user],['status','=','Open']]][i];
+  try{const rows=await list(d,Object.keys(fields).join(' '),filters);if(id===version)openRecord({type:d,title:label,rows,columns:fields})}catch(e){pop(label,errMsg(e))}
+ });
+ try{let msgs=await api('frappe.client.get_list',{doctype:'Notification Log',fields:['subject','creation'],filters:{for_user:$('.account').textContent},limit_page_length:10,order_by:'creation desc'});if(id===version)$('#news').innerHTML=msgs.map(m=>'<p>'+esc(m.subject)+' · '+esc(m.creation.slice(0,16))+'</p>').join('')||blank('暂无消息')}catch{if(id===version)$('#news').textContent='当前账号无法读取通知'}
+}
+async function floorData(){
+ const [styles,orders,sales,masters,bundles,entries,metrics]=await Promise.all([
+ list('Garment Order Style','garment_order item_code colour size quantity entry_mode style_master operation_template is_urgent sewing_group'),
+ list('Garment Order','sales_order order_title company status order_tag notes material_request completed_on'),
+ list('Sales Order','customer transaction_date delivery_date po_no'),
+ list('Garment Style Master','main_photo style_name item_code company'),
+ list('Garment Bundle','order_style bed_number bundle_number colour size quantity creation is_urgent sewing_group'),
+ list('Garment Piece Entry','order_style bundle operation_name quantity employee amount posting_date'),
+ api('erpnext.garment.dispatch.steps')]);
+ const ord=index(orders),so=index(sales),master=index(masters);
+ function collect(rows,k){const m=new Map();for(let r of rows){if(!m.has(r[k]))m.set(r[k],[]);m.get(r[k]).push(r)}return m}
+ const byStyle=collect(bundles,'order_style'),byEntry=collect(entries,'order_style');
+ return styles.filter(s=>ord[s.garment_order]).map(s=>{
+  const o=ord[s.garment_order],sale=so[o.sales_order]||{},m=master[s.style_master]||masters.find(x=>x.company===o.company&&x.item_code===s.item_code)||{};
+  const b=byStyle.get(s.name)||[],cut=total(b,'quantity'),qty=s.quantity;
+  const row={...s,term:sale.delivery_date&&sale.transaction_date?Math.round((Date.parse(sale.delivery_date)-Date.parse(sale.transaction_date))/86400000)+'天':'—',printed:cut?'已编菲':'未编菲',photo:m.main_photo,title:m.style_name||o.order_title,skc:[s.item_code,s.colour].filter(Boolean).join('-'),customer:sale.customer,po:sale.po_no,date:sale.transaction_date,due:sale.delivery_date,finished:o.completed_on?.slice(0,10),tag:o.order_tag,notes:o.notes,state:o.status,company:o.company,purchase:o.material_request?'已申请':'未申请',cut,cutState:cut>=qty?'裁床完成':cut?'部分裁床':'未开始',bed:[...new Set(b.map(t=>t.bed_number))].join(','),bundles:b,entries:byEntry.get(s.name)||[],steps:metrics[s.name]||[],refs:['style:'+s.name,...b.map(x=>'bundle:'+x.name)],is_urgent:s.is_urgent||b.some(x=>x.is_urgent),sewing_group:[...new Set([s.sewing_group,...b.map(x=>x.sewing_group)].filter(Boolean))].join(',')};
+  return calculate(row)
+ })
+}
+function calculate(r){
+ const work=r.steps.map(op=>({op,done:total(r.entries.filter(e=>e.operation_name===op),'quantity')}));
+ let completed=work.length?Math.min(...work.map(v=>v.done)):0;
+ return {...r,work,completed,remaining:r.quantity-completed,progress:work.length?Math.round(100*total(work,'done')/(r.quantity*work.length)):0,phase:completed>=r.quantity?'已完成':work.some(x=>x.done)?'生产中':'未开始'}
+}
+function splitFloor(rows,mode){
+ if(!mode)return rows;
+ return rows.flatMap(r=>{
+  if(!r.bundles.length)return mode===1?[r]:[];
+  let sets=mode===1||mode===3?[...new Set(r.bundles.map(b=>b.bed_number))].map(k=>r.bundles.filter(b=>b.bed_number===k)):r.bundles.map(b=>[b]);
+  return sets.map(bs=>{let b=bs[0],qty=total(bs,'quantity');return calculate({...r,quantity:qty,cut:qty,bed:b.bed_number,colour:b.colour||r.colour,size:b.size||r.size,bundle:bs.length===1?b.name:null,number:bs.map(t=>t.bundle_number).join(','),dateCut:b.creation.slice(0,10),refs:bs.map(t=>'bundle:'+t.name),is_urgent:bs.some(t=>t.is_urgent),sewing_group:[...new Set(bs.map(t=>t.sewing_group).filter(Boolean))].join(','),entries:r.entries.filter(e=>bs.some(t=>t.name===e.bundle))})})
+ })
+}
+async function shopFloor(n,s,id){
+ const rows=await floorData();if(id!==version)return;
+ const cut=n==='裁床管理',progress=n==='生产进度',q=s.q;
+ s.cutTab??=1;s.mode??=1;s.hideDone??=true;
+ const field=(key,label,opts)=>'<label>'+label+(opts?'<select data-f="'+key+'">'+opts.map(o=>'<option '+(q[key]===o?'selected':'')+'>'+esc(o)+'</option>').join('')+'</select>':'<input data-f="'+key+'" value="'+esc(q[key])+'" placeholder="'+(cut?'请输入':'搜索')+label+'">')+'</label>';
+ const dates=(key,label)=>'<label>'+label+'<span class="dates"><input aria-label="'+label+'开始" type="date" data-f="'+key+'From" value="'+esc(q[key+'From'])+'">–<input aria-label="'+label+'结束" type="date" data-f="'+key+'To" value="'+esc(q[key+'To'])+'"></span></label>';
+ const line=(...items)=>'<div class="fline">'+items.join('')+'</div>',cust=field('customer','客户'),code=field('item_code','款号'),order=field('garment_order','订单号'),skc=field('skc','SKC');
+ const tabs=['全部','待裁床','部分裁床','裁床完成','裁床明细'],modes=['按订单','按裁床','按扎号','按裁床加急','按扎号加急'];
+ const filters=progress?line(code,field('po','PO号'),order,skc,'<label>过滤已完成订单<input type="checkbox" class="switch" id="hideDone" '+(s.hideDone?'checked':'')+'></label>')+line(field('bed','床号'),cust,field('sewing_group','车缝组'),'<button class="recordLink" id="expand">'+(s.more?'收起':'展开更多')+'</button>')+(s.more?line(dates('date','下单时间'),field('colour','颜色'),field('size','尺码')):''):cut?line(order,code,field('title','款名'),cust)+line(dates('date','下单时间'),field('sort','时间排序',['下单时间','预计出货','完成时间']),field('direction','排序类型',['倒序','正序']),field('purchase','采购状态',['全部','未申请','已申请']))+line(field('po','PO单号'),dates('finished','完成时间'),'<label>本厂订单<input class="switch" type="checkbox" id="allCompanies" '+(s.all?'checked':'')+'>全部订单</label>')+line('<span class="cutHint">搜索内容时请选择<em>“全部”</em>栏目下搜索</span><button class="primary" id="daily">裁床日报</button><button id="reset" class="push round" title="重置筛选">↻</button>'):line(code,order,skc,field('state','订单状态',['全部','待投产','进行中','已完成']))+line(dates('date','下单时间'),cust,field('tag','标签'));
+ const commands=progress?'<div class="mode">'+modes.map((m,i)=>'<button data-mode="'+i+'" class="'+(i===s.mode?'active':'')+'">'+m+'</button>').join('')+'</div><div class="cmd"><button id="entries" class="primary">上数记录</button><button id="assign" class="primary">车缝分发</button><button class="primary" id="moreActions">更多操作 ﹀</button><button id="urgent" class="warn">设置加急</button><button id="normal" class="gray">取消加急</button></div>':cut?'<button class="red" id="helpCut">操作说明</button><b id="cutNumbers"></b>':'<button class="primary" id="createPlan">新建生产单</button><button class="primary" id="export">导出订单明细</button><button class="primary" id="config">下单规格表配置</button>'+make('Sales Order','新建销售单');
+ page.className='work'+(cut?' cut':'');
+ page.innerHTML='<section class="panel">'+filters+(cut?'<div class="cutTabs">'+tabs.map((t,i)=>'<button data-cut="'+i+'" class="'+(s.cutTab===i?'on':'')+'">'+t+'</button>').join('')+'</div><div class="cutBox">':'')+'<div class="toolbar">'+commands+'<div id="pages" class="pages"></div></div><div id="stats" class="stats"></div><div id="out"></div>'+(cut?'</div>':'')+'</section>';
+ let filtered=[],part=[],cols={},selection=new Set();
+ function refresh(){
+  let a=splitFloor(rows,progress?s.mode:cut&&s.cutTab===4?2:0);
+  const factory=rows[0]?.company;
+  a=a.filter(r=>{
+   if(cut&&(!s.all&&r.company!==factory||s.cutTab===1&&r.cut>=r.quantity||s.cutTab===2&&r.cutState!=='部分裁床'||s.cutTab===3&&r.cutState!=='裁床完成'))return false;
+   if(progress&&(s.mode>=3&&!r.is_urgent||s.hideDone&&(r.state==='已完成'||r.phase==='已完成')))return false;
+   return Object.entries(q).every(([k,v])=>{if(!v||v==='全部'||k==='sort'||k==='direction')return true;
+    if(k.endsWith('From'))return r[k.slice(0,-4)]>=v;if(k.endsWith('To'))return r[k.slice(0,-2)]<=v;
+    return String(r[k]??'').toLowerCase().includes(v.toLowerCase())})
+  });
+  let key=q.sort==='预计出货'?'due':q.sort==='完成时间'?'finished':'date';
+  a.sort((x,y)=>(String(y[key]||'').localeCompare(String(x[key]||''))||y.garment_order.localeCompare(x.garment_order))*(q.direction==='正序'?-1:1));
+  const match=(r,k)=>k==='加急中'?r.is_urgent:r.phase===k;
+  if(progress)$('#stats').innerHTML=['加急中','生产中','未开始','已完成'].map(k=>{const subset=a.filter(r=>match(r,k));return '<button class="'+(s.phase===k?'chosen':'')+'" data-phase="'+k+'">'+k+'　'+subset.length+(s.mode===0?'款':s.mode===2||s.mode===4?'扎':'床')+total(subset,'quantity')+'件</button>'}).join('');
+  filtered=progress&&s.phase?a.filter(r=>match(r,s.phase)):a;
+  const max=Math.max(1,Math.ceil(filtered.length/s.size));s.p=Math.max(1,Math.min(s.p,max));part=filtered.slice((s.p-1)*s.size,s.p*s.size);selection.clear();
+  $('#pages').innerHTML='共 '+filtered.length+' 条　<select id="limit">'+[12,24,48,100].map(k=>'<option value="'+k+'" '+(k===s.size?'selected':'')+'>'+k+'条/页</option>').join('')+'</select><button data-p="'+(s.p-1)+'" '+(s.p===1?'disabled':'')+'>‹</button>'+Array.from({length:max},(_,i)=>i+1).filter(i=>i===1||i===max||Math.abs(i-s.p)<3).map(i=>'<button class="'+(s.p===i?'active':'')+'" data-p="'+i+'">'+i+'</button>').join('')+'<button data-p="'+(s.p+1)+'" '+(s.p===max?'disabled':'')+'>›</button> 前往 <input type="number" id="jump" min="1" max="'+max+'" value="'+s.p+'"> 页 <button class="round" title="刷新" id="refetch">↻</button>';
+  $('#limit').onchange=e=>{s.size=+e.target.value;s.p=1;refresh()};$('#jump').onchange=e=>{s.p=Math.trunc(+e.target.value)||1;refresh()};$('#refetch').onclick=render;
+  if(cut)$('#cutNumbers').textContent='款数：'+new Set(filtered.map(r=>r.item_code)).size+'　订单数：'+new Set(filtered.map(r=>r.garment_order)).size+'　'+(s.cutTab===4?'裁床数：'+total(filtered,'cut'):'待裁床数：'+(total(filtered,'quantity')-total(filtered,'cut')));
+  if(progress)cards();else grid();
+  if(!part.length)$('#out').insertAdjacentHTML('beforeend',blank('暂无数据'))
+ }
+ function grid(){
+  cols=cut?columns('cutState:状态 purchase:采购状态 garment_order:订单号 po:PO单号 tag:订单标签 notes:订单备注 customer:客户 item_code:款号 title:款名 bed:床号 colour:颜色 size:尺码 quantity:下单数 cut:裁床数 date:下单时间 finished:完成时间 term:货期 due:预计出货 printed:编菲状态'):columns('photo:图片 garment_order:订单号 item_code:款号 title:款名 skc:SKC customer:客户 colour:颜色 size:尺码 tag:标签 notes:备注 quantity:下单数 cut:裁床数 completed:完成件数 shipped:出货数 remaining:剩余数 progress:生产进度 date:下单时间 due:预计出货时间');
+  if(cut&&s.cutTab===4)cols=columns('garment_order:订单号 item_code:款号 customer:客户 bed:床号 number:扎号 colour:颜色 size:尺码 cut:裁床数 dateCut:裁床时间 sewing_group:车缝组');
+  let visible=Object.keys(cols).filter(k=>cut||!s.hidden?.includes(k));
+  function value(r,k,i){
+   if(k==='tag'||k==='notes')return '<button class="recordLink" data-change="'+k+'" data-idx="'+i+'">'+(k==='tag'?esc(r.tag||'编辑'):'查看')+'</button>';
+   if(k==='garment_order')return recordButton('Garment Order',r.garment_order)+(cut?'':'<br><small>'+esc(r.state)+'</small>');
+   if(k==='quantity')return recordButton('Garment Order Style',r.name,String(r.quantity));
+   if(k==='cutState'||k==='purchase')return '<span class="tag '+(k==='cutState'&&r.cut?'green':'')+'">'+esc(r[k])+'</span>';
+   if(k==='item_code'&&cut)return esc(r[k])+(r.photo?'<br>'+cell('photo',r.photo):'');
+   if(k==='progress')return '<progress style="width:85px" max="100" value="'+r.progress+'"></progress> '+r.progress+'%';
+   return cell(k,r[k])
+  }
+  $('#out').innerHTML='<div class="scroll"><table><thead><tr>'+visible.map(k=>'<th class="'+(['garment_order','item_code','date','due'].includes(k)?'long':'')+'">'+cols[k]+'</th>').join('')+'<th>操作</th></tr></thead><tbody>'+part.map((r,i)=>'<tr>'+visible.map(k=>'<td>'+value(r,k,i)+'</td>').join('')+'<td>'+recordButton('Garment Order Style',r.name,'详情')+(cut&&r.entry_mode==='工票扫码'&&r.state==='进行中'&&!r.bundle?'<button class="recordLink" data-cutrow="'+i+'">裁床编菲</button>':'')+(r.bundle?'<button class="recordLink" data-qr="'+esc(r.bundle)+'" data-type="Garment Bundle">打印票菲</button>':'')+recordButton('Garment Order',r.garment_order,'查看订单')+'</td></tr>').join('')+'</tbody></table></div>'
+ }
+ function cards(){
+  $('#out').innerHTML='<label><input type="checkbox" id="allRows"> 全选　<span id="picked">已选 0 / '+part.length+' 条</span></label><div class="jobs">'+part.map((r,i)=>'<div class="job"><div class="art"><input type="checkbox" data-pick="'+i+'">'+(r.photo?cell('photo',r.photo):'<div style="height:94px"></div>')+'<small>车缝：'+r.phase+'</small><small>'+esc(r.sewing_group||'未分组')+'</small></div><div><button class="recordLink r" data-log="'+i+'">上数详情</button><span style="color:red">货期：'+esc(r.due||'–')+'</span><br>款号：'+esc(r.item_code)+'<br>订单号：'+recordButton('Garment Order',r.garment_order)+'<div class="twins"><span>床号：'+esc(r.bed||'–')+'</span><span>'+(r.number?'扎号：'+esc(r.number):'工厂：本厂')+'</span><span>裁货数：'+r.cut+'</span><span>时间：'+esc(r.dateCut||r.date)+'</span><span>颜色：'+esc(r.colour||'–')+'</span><span>尺码：'+esc(r.size||'–')+'</span></div></div><div class="remark">备注：'+esc(r.notes||'–')+' <button class="recordLink" data-change="notes" data-idx="'+i+'">✎</button>'+(r.is_urgent?'<br>加急中':'')+'</div><div class="steps">'+r.work.map(w=>'<div>'+esc(w.op)+' <small>'+w.done+'/'+r.quantity+'</small><progress max="'+r.quantity+'" value="'+w.done+'"></progress></div>').join('')+recordButton('Garment Order Style',r.name,'详情')+'</div></div>').join('')+'</div>';
+  $('#allRows').onchange=e=>{document.querySelectorAll('[data-pick]').forEach(el=>el.checked=e.target.checked);pick()};
+  document.querySelectorAll('[data-pick]').forEach(el=>el.onchange=pick)
+ }
+ function pick(){selection=new Set([...page.querySelectorAll('[data-pick]:checked')].map(el=>part[+el.dataset.pick]));$('#picked').textContent='已选 '+selection.size+' / '+part.length+' 条';$('#allRows').checked=selection.size===part.length}
+ function logs(records){openRecord({type:'Garment Piece Entry',title:'上数记录',rows:records.flatMap(r=>r.entries),columns:columns('posting_date:日期 employee:员工 order_style:款式 bundle:扎号 operation_name:工序 quantity:数量 amount:金额')})}
+ function edit(label,targets,field,value){
+  if(!targets.length)return pop(label,'请先勾选需操作的记录');
+  let fixed=field==='is_urgent';
+  pop(label,'<p>已选择 '+targets.length+' 个对象</p>'+(fixed?'确认'+label+'？':'<textarea id="newVal" placeholder="'+label+'">'+esc(value)+'</textarea>')+'<p id="msg"></p><div class="bar"><button id="no">关闭</button><button class="primary" id="yes">'+(fixed?'确认':'保存')+'</button></div>');
+  $('#no').onclick=()=>popup.close();$('#yes').onclick=async e=>{e.target.disabled=true;try{await api('erpnext.garment.dispatch.apply',{targets,field,value:fixed?value:$('#newVal').value.trim()});popup.close();render()}catch(err){$('#msg').textContent=err.message;e.target.disabled=false}}
+ }
+ function config(){
+  pop('下单规格表配置','<div class="row">'+Object.entries(cols).map(([k,l])=>'<label><input type="checkbox" value="'+k+'" '+(!s.hidden?.includes(k)?'checked':'')+'>'+l+'</label>').join('')+'</div><div class="bar"><button id="keepCols" class="primary">保存</button></div>');
+  $('#keepCols').onclick=()=>{s.hidden=[...bodyBox.querySelectorAll('input:not(:checked)')].map(el=>el.value);localStorage.setItem('garment.order.columns',JSON.stringify(s.hidden));popup.close();refresh()}
+ }
+ s.hidden??=JSON.parse(localStorage.getItem('garment.order.columns')||'[]');
+ page.querySelectorAll('[data-f]').forEach(el=>el.oninput=()=>{q[el.dataset.f]=el.value.trim();s.p=1;refresh()});
+ page.onclick=e=>{
+  if(version!==id)return;
+  let b=e.target.closest('button');if(!b)return;
+  const v=b.dataset;
+  if(v.p){s.p=+v.p;refresh()}
+  if(v.cut!=null){s.cutTab=+v.cut;s.p=1;render()}
+  if(v.mode!=null){s.mode=+v.mode;s.phase='';s.p=1;render()}
+  if(v.phase){s.phase=s.phase===v.phase?'':v.phase;s.p=1;refresh()}
+  if(v.log!=null)logs([part[v.log]]);
+  if(v.change){let r=part[v.idx];edit(v.change==='tag'?'订单标签':'订单备注',['order:'+r.garment_order],v.change==='tag'?'order_tag':'notes',r[v.change])}
+  if(v.cutrow!=null){
+   let r=part[v.cutrow],left=r.quantity-r.cut;
+   pop('裁床编菲',facts([['订单号',esc(r.garment_order)],['款号',esc(r.item_code)],['待裁数',left]])+'<form id="bundleForm"><div class="fline" style="margin-top:15px"><label>床号<input required name="bed"></label><label>本次件数<input required type="number" name="qty" min="1" max="'+left+'" value="'+left+'"></label><label>每扎件数<input required type="number" name="batch" min="1" value="'+Math.min(left,10)+'"></label></div><p id="msg"></p><div class="bar"><button class="primary" '+(left<=0?'disabled':'')+'>确认编菲</button></div></form>');
+   $('#bundleForm').onsubmit=async ev=>{ev.preventDefault();let fd=new FormData(ev.target);ev.submitter.disabled=true;try{await api('erpnext.garment.api.generate_bundles',{style_id:r.name,bed_number:fd.get('bed').trim(),colour:r.colour||'',size:r.size||'',quantity:+fd.get('qty'),bundle_size:+fd.get('batch')});popup.close();s.cutTab=4;render()}catch(err){$('#msg').textContent=err.message;ev.submitter.disabled=false}}
+  }
+  if(['urgent','normal','assign'].includes(b.id))edit(b.textContent,[...selection].flatMap(r=>r.refs),b.id==='assign'?'sewing_group':'is_urgent',b.id==='assign'?'':+(b.id==='urgent'));
+  if(b.id==='entries')logs(selection.size?[...selection]:filtered);
+  if(b.id==='config')config();
+  if(b.id==='export')exportRows(filtered,cols);
+  if(b.id==='daily'){let lines=splitFloor(rows,2);openRecord({title:'裁床日报',rows:lines.map(r=>({...r,name:r.bundle})).sort((a,b)=>b.dateCut.localeCompare(a.dateCut)),columns:columns('dateCut:裁床日期 garment_order:订单号 item_code:款号 bed:床号 number:扎号 cut:件数'),type:'Garment Bundle'});}
+  if(b.id==='helpCut')instructions();
+  if(b.id==='expand'){s.more=!s.more;render()}
+  if(b.id==='moreActions'){pop('更多操作','<div class="bar"><button id="downloadProgress">导出进度</button><button id="clearFilter">重置筛选</button></div>');$('#downloadProgress').onclick=()=>exportRows(filtered,columns('garment_order:订单号 item_code:款号 bed:床号 number:扎号 quantity:数量 phase:状态 progress:进度 sewing_group:车缝组'));$('#clearFilter').onclick=()=>{popup.close();delete states[n];render()}}
+  if(b.id==='reset'){delete states[n];render()}
+ };
+ if(progress)$('#hideDone').onchange=e=>{s.hideDone=e.target.checked;s.p=1;refresh()};
+ if(cut)$('#allCompanies').onchange=e=>{s.all=e.target.checked;s.p=1;refresh()};
+ refresh()
+}
+
 async function render(){
+ page.className='';page.onclick=null;
  clearTimeout(timer);let id=++version,n=current;
  let s=states[n]??={q:{},p:1,size:12,cards:['样衣管理','款式工价'].includes(n),month:today().slice(0,7)};
  page.innerHTML='<div class="panel">正在读取数据…</div>';
  try{
-  if(n==='首页')return await home(id);
+  if(n==='首页')return await dashboard(id);
+  if(['生产单','生产进度','裁床管理'].includes(n))return await shopFloor(n,s,id);
   let [data,left]=await Promise.all([dataset(n,s),sides[n]?list(sides[n][0],'name'):[]]);
   if(id!==version)return;draw(n,s,data,left);
   if(n==='生产大屏')timer=setTimeout(render,60000)

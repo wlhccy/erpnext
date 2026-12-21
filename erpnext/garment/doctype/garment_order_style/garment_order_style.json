@@ -16,7 +16,9 @@
     "operation_template",
     "entry_mode",
     "work_order",
-    "operations"
+    "operations",
+    "sewing_group",
+    "is_urgent"
   ],
   "fields": [
     {
@@ -91,6 +93,20 @@
       "fieldtype": "Link",
       "options": "Work Order",
       "read_only": 1
+    },
+    {
+      "fieldname": "sewing_group",
+      "label": "车缝组",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "no_copy": 1
+    },
+    {
+      "fieldname": "is_urgent",
+      "label": "加急",
+      "fieldtype": "Check",
+      "read_only": 1,
+      "no_copy": 1
     }
   ],
   "permissions": [

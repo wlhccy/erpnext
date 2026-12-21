@@ -14,7 +14,9 @@
     "photo_upload",
     "material_request",
     "material_warehouse",
-    "notes"
+    "notes",
+    "order_tag",
+    "completed_on"
   ],
   "fields": [
     {
@@ -77,6 +79,20 @@
       "fieldtype": "Link",
       "options": "Warehouse",
       "read_only": 1
+    },
+    {
+      "fieldname": "order_tag",
+      "label": "订单标签",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "no_copy": 1
+    },
+    {
+      "fieldname": "completed_on",
+      "label": "完成时间",
+      "fieldtype": "Datetime",
+      "read_only": 1,
+      "no_copy": 1
     }
   ],
   "permissions": [

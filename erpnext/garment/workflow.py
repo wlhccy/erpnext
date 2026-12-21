@@ -138,7 +138,7 @@ def complete_order(order_name):
                 frappe.throw(f"款式 {style.item_code} 的 ERPNext 生产工单尚未完成成品入库")
     if not order_progress(order_name)["complete"]:
         frappe.throw("全部款式所有工序完成后才能结单")
-    order.db_set("status", "已完成")
+    order.db_set({"status": "已完成", "completed_on": frappe.utils.now_datetime()})
     return order_progress(order_name)
 
 

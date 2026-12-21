@@ -12,3 +12,4 @@ def get_context(context):
         frappe.throw("请使用系统用户登录", frappe.PermissionError)
     context.csrf = get_csrf_token()
     context.username = frappe.session.user
+    context.default_company = frappe.defaults.get_user_default("Company") or ""

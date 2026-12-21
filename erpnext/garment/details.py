@@ -30,9 +30,9 @@ def allowed(doc):
         order.check_permission("read")
         if order.status != "待投产" or active_material_request(order):
             return []
-    permitted = set(doc.meta.get_permitted_fieldnames(user=frappe.session.user, permission_type="write"))
+    levels = doc.meta.get_permlevel_access(permission_type="write", user=frappe.session.user)
     return [key for key in EDITABLE.get(doc.doctype, "").split()
-            if key in permitted and not doc.meta.get_field(key).read_only]
+            if (field := doc.meta.get_field(key)) and field.permlevel in levels and not field.read_only]
 
 
 @frappe.whitelist()

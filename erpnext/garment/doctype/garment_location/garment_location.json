@@ -1,0 +1,73 @@
+{
+  "doctype": "DocType",
+  "name": "Garment Location",
+  "module": "Garment",
+  "autoname": "format:GL-{#####}",
+  "engine": "InnoDB",
+  "fields": [
+    {
+      "fieldname": "warehouse",
+      "label": "仓库",
+      "fieldtype": "Link",
+      "options": "Warehouse",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "zone",
+      "label": "区域",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "shelf",
+      "label": "库位号",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "tier",
+      "label": "层号",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "slot",
+      "label": "列号",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "location_key",
+      "label": "库位唯一键",
+      "fieldtype": "Data",
+      "unique": 1,
+      "hidden": 1,
+      "read_only": 1
+    }
+  ],
+  "field_order": [
+    "warehouse",
+    "zone",
+    "shelf",
+    "tier",
+    "slot",
+    "location_key"
+  ],
+  "permissions": [
+    {
+      "role": "Stock Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "report": 1,
+      "export": 1,
+      "print": 1
+    }
+  ],
+  "track_changes": 1
+}

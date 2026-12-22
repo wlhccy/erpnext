@@ -133,14 +133,15 @@ async function sampleEditor(r,templates){
 }
 async function inventoryDialog(kind,styles,record){
  const [warehouses,customers]=await Promise.all([list('Warehouse','company',[['is_group','=',0],['disabled','=',0]]),kind==='借取'?list('Customer','customer_name'):[]]);
- const loan=['归还','丢样'].includes(kind),locked=loan||kind==='盘点';
+ const loan=['归还','丢样'].includes(kind),locked=loan||kind==='盘点'||kind==='借取'&&!!record?.warehouse;
  const ids=[...new Set(styles.map(r=>r.style||r.name))];
  if(!ids.length)return pop('样衣库','请先选择样衣');
  launch(kind+' · 样衣库','<p>'+ids.map(esc).join('、')+'</p><div class="studioFields">'+fieldBox('仓库','warehouse',record?.warehouse||'',warehouses,true)+(kind==='调拨'?fieldBox('调入仓','destination','',warehouses,true):'')+(kind==='借取'?fieldBox('客户','customer','',customers,true)+fieldBox('应还日期','due_date','','date',true):'')+fieldBox(kind==='盘点'?'实盘数':'每款数量','qty',loan?record.outstanding:kind==='盘点'?record.balance:1,'number',true)+fieldBox('备注','note')+'</div>',async()=>{
   let args=Object.fromEntries(new FormData(canvas));await rpc('move',{...args,styles:ids,warehouse:locked?record.warehouse:args.warehouse,movement:kind,ref_no:loan?record.name:null,expected:record?.balance})
  });
  canvas.elements.warehouse.disabled=locked;canvas.elements.qty.min=kind==='盘点'?0:1;canvas.elements.qty.step=1;
- if(loan)canvas.elements.qty.max=record.outstanding
+ if(loan)canvas.elements.qty.max=record.outstanding;
+ if(kind==='借取'){canvas.elements.qty.max=Math.min(...styles.map(r=>r.balance));canvas.elements.due_date.min=today()}
 }
 async function quoteEditor(samples){
  const clients=await list('Customer','customer_name');
@@ -199,7 +200,7 @@ async function studioData(n,s){
  return {rows,kind,templates,targets,samples,cols}
 }
 async function studioPage(n,s,id){
- const {rows,kind,templates,targets,samples,cols}=await studioData(n,s);
+ const {rows,kind,templates,targets,samples,cols:allCols}=await studioData(n,s);
  if(id!==version)return;
  const tpl=n==='工序模版',price=n==='款式工价',loan=n==='借样管理',quote=n==='报价管理',cost=n==='样衣成本',sample=n==='样衣管理';
  const q=s.q, tabs=['样衣库','借取记录','归还记录','丢样记录','入库记录','出库记录','盘点记录','调拨记录'];
@@ -208,14 +209,21 @@ async function studioPage(n,s,id){
  const buttons=tpl?cmd('newTpl','新增模版')+cmd('export','导出模版清单',''):loan?!s.tab?cmd('stock','新增样衣待入库')+cmd('flow','流程样衣待入库')+cmd('borrow','批量借样'):cmd('export','导出记录'):quote?cmd('quote','新增报价单')+cmd('export','导出报价单'):sample?cmd('new','新增样衣')+make('Item','新增款号')+cmd('moreOps','更多 ⌄')+make('Data Import','导入')+cmd('export','导出')+cmd('settings','样衣模块设置','')+form('Customize Form','','自定义字段设置')+cmd('cats','分类管理',''):cost?cmd('export','导出成本'):cmd('export','导出款式工价','');
  page.className='work studioPage';
  page.innerHTML='<section class="panel"><div class="fline">'+search+cmd('reset','重置','recordLink')+'</div>'+(loan?'<div class="sub">'+tabs.map((t,i)=>cmd('tab'+i,t,(s.tab||0)===i?'on':'')).join('')+'</div>':'')+'<div class="toolbar">'+buttons+'<div class="pages" id="studioPager"></div>'+(sample||price?cmd('view',s.cards?'列表视图':'卡片视图',''):'')+cmd('refresh','↻','round')+'</div><div id="studioRows"></div></section>';
+ const prefs=tableControls(n,s,allCols,$('#studioRows'),page.querySelector('.toolbar'),paint),cols=prefs.visible;
+ const checked=new Map(),rowId=r=>JSON.stringify([r.style,r.warehouse]);
  let filtered,part;
  function paint(){
   filtered=rows.filter(r=>Object.entries(q).every(([k,val])=>!val||String(r[k]??'').toLowerCase().includes(val.toLowerCase())||k==='item_code'&&String(r.client_style||'').includes(val))&&(!s.multi?.length||s.multi.includes(r.item_code)||s.multi.includes(r.client_style)));
+  prefs.sort(filtered);
+  if(loan&&!s.tab){
+   const allowed=new Set(filtered.filter(r=>r.warehouse&&r.balance>0).map(rowId));
+   for(const k of checked.keys())if(!allowed.has(k))checked.delete(k)
+  }
   let max=Math.max(1,Math.ceil(filtered.length/s.size));s.p=Math.min(Math.max(s.p,1),max);part=filtered.slice((s.p-1)*s.size,s.p*s.size);
-  if(cost||loan&&s.tab===1){
+  if(quote||cost||loan&&s.tab===1){
    let info=$('#studioInfo');
    if(!info){info=document.createElement('div');info.id='studioInfo';info.style.cssText='padding:12px 16px;background:#f5f9ff;color:#337ecc';$('#studioRows').before(info)}
-   info.textContent=cost?'成本已设置 '+filtered.filter(r=>r.source!=='未设置').length+' 款　未设置 '+filtered.filter(r=>r.source==='未设置').length+' 款':'未还 '+total(filtered,'outstanding')+' 件　逾期未还 '+total(filtered.filter(r=>r.loan_state==='已逾期'),'outstanding')+' 件'
+   info.textContent=quote?quoteTotals(filtered):cost?'成本已设置 '+filtered.filter(r=>r.source!=='未设置').length+' 款　未设置 '+filtered.filter(r=>r.source==='未设置').length+' 款':'未还 '+total(filtered,'outstanding')+' 件　逾期未还 '+total(filtered.filter(r=>r.loan_state==='已逾期'),'outstanding')+' 件'
   }
   $('#studioPager').innerHTML=(s.multi?.length?cmd('multi','批量筛选 '+s.multi.length+' 款','recordLink'):'')+'共 '+filtered.length+' 条 <select id="studioSize">'+[12,24,48,100].map(x=>'<option value="'+x+'" '+(s.size===x?'selected':'')+'>'+x+'条/页</option>').join('')+'</select>'+cmd('prev','‹','')+cmd('page',s.p+' / '+max,'active')+cmd('next','›','')+'前往 <input id="studioJump" type="number" min="1" max="'+max+'" value="'+s.p+'"> 页';
   $('#studioSize').onchange=e=>{s.p=1;s.size=+e.target.value;paint()};$('#studioJump').onchange=e=>{s.p=Math.trunc(+e.target.value)||1;paint()};
@@ -223,16 +231,26 @@ async function studioPage(n,s,id){
    const link=(a,l)=>cmd(a+':'+i,l,'recordLink');
    if(tpl)return link('sync','批量同步')+link('tpl','编辑')+link('delete','删除');
    if(price)return link('lineSync','工序同步')+link('line',r.status==='待投产'&&!r.locked?'编辑工序':'查看工序')+link('download','导出工序');
-   if(loan&&!s.tab)return link('入库','入库')+(r.warehouse?link('借取','借样')+link('出库','出库')+link('盘点','盘点')+link('调拨','调拨'):'');
+   if(loan&&!s.tab)return link('入库','入库')+(r.warehouse?(r.balance>0?link('借取','借样')+link('出库','出库')+link('调拨','调拨'):'')+link('盘点','盘点'):'');
    if(loan&&s.tab===1&&r.outstanding&&!r.legacy)return link('归还','归还')+link('丢样','丢样');
    if(quote)return recordButton(kind,r.name,'详情')+action('查看原单',url(kind,r.name));
    return recordButton(r.legacy?'Garment Sample Loan':kind,r.name,'详情')+(sample||cost?link('edit','编辑'):'')
   };
   const select=loan&&!s.tab;
-  let html='<div class="scroll"><table><thead><tr>'+(select?'<th><input type="checkbox" id="studioAll"> 全选</th>':'')+Object.values(cols).map(l=>'<th>'+l+'</th>').join('')+'<th>操作</th></tr></thead><tbody>'+part.map((r,i)=>'<tr>'+(select?'<td><input type="checkbox" data-sel="'+i+'"></td>':'')+Object.keys(cols).map(k=>'<td>'+cell(k,r[k])+'</td>').join('')+'<td>'+ops(r,i)+'</td></tr>').join('')+'</tbody></table></div>';
+  let html='<div class="scroll"><table><thead><tr>'+(select?'<th><input type="checkbox" id="studioAll"> 本页全选</th>':'')+Object.values(cols).map(l=>'<th>'+l+'</th>').join('')+'<th>操作</th></tr></thead><tbody>'+part.map((r,i)=>'<tr>'+(select?'<td><input type="checkbox" data-sel="'+i+'" '+(checked.has(rowId(r))?'checked ':'')+(!r.warehouse||r.balance<=0?'disabled':'')+'></td>':'')+Object.keys(cols).map(k=>'<td>'+cell(k,r[k])+'</td>').join('')+'<td>'+ops(r,i)+'</td></tr>').join('')+'</tbody></table></div>';
   if((sample||price)&&s.cards)html='<div class="patternGrid">'+part.map((r,i)=>'<article><button class="patternPic" data-record="'+kind+'" data-name="'+esc(r.name)+'">'+(r.main_photo?cell('photo',r.main_photo):icon(icons[1]))+'</button><div class="patternText"><strong>'+esc(r.item_code)+'</strong><div>'+esc(price?[r.garment_order,r.colour,r.size].filter(Boolean).join(' · '):r.style_name)+'</div><p>'+(price?'工序总价：<b>¥'+money(r.rate)+'</b>':esc([r.colour,r.size_range,r.sample_status].filter(Boolean).join(' · ')))+'</p></div><footer>'+ops(r,i)+'</footer></article>').join('')+'</div>';
   $('#studioRows').innerHTML=html+(part.length?'':blank('暂无数据'));
-  if($('#studioAll'))$('#studioAll').onchange=e=>page.querySelectorAll('[data-sel]').forEach(x=>x.checked=e.target.checked)
+  prefs.heads();
+  if($('#studioAll')){
+   const boxes=[...page.querySelectorAll('[data-sel]:enabled')],all=$('#studioAll');
+   function update(){
+    for(const box of boxes){const r=part[+box.dataset.sel];if(box.checked)checked.set(rowId(r),r);else checked.delete(rowId(r))}
+    all.disabled=!boxes.length;all.checked=!!boxes.length&&boxes.every(x=>x.checked);all.indeterminate=!all.checked&&boxes.some(x=>x.checked);
+    const borrow=page.querySelector('[data-st="borrow"]');borrow.textContent='批量借样（'+checked.size+'）';borrow.disabled=!checked.size
+   }
+   all.onchange=()=>{boxes.forEach(x=>x.checked=all.checked);update()};
+   boxes.forEach(x=>x.onchange=update);update()
+  }
  }
  page.querySelectorAll('[data-query]').forEach(el=>el.oninput=()=>{s.q[el.dataset.query]=el.value.trim();s.p=1;paint()});
  page.onclick=async e=>{
@@ -242,7 +260,7 @@ async function studioPage(n,s,id){
   try{
    if(action==='prev'||action==='next'){s.p+=action==='prev'?-1:1;paint()}
    if(action==='view'){s.cards=!s.cards;render()}
-   if(action==='reset'){s.multi=[];s.q={};s.p=1;render()}
+   if(action==='reset'){s.sortBy=null;s.multi=[];s.q={};s.p=1;render()}
    if(action==='refresh')render();
    if(action.startsWith('tab')){delete s.q.loan_state;s.tab=+action.slice(3);s.p=1;render()}
    if(action==='more'){s.more=!s.more;render()}
@@ -261,7 +279,11 @@ async function studioPage(n,s,id){
    }
    if(action==='delete'&&confirm('确认删除模版“'+r.name+'”？已关联的模版无法删除。')){await api('frappe.client.delete',{doctype:rateType,name:r.name});render()}
    if(action==='download'){const doc=await getDoc(lineType,r.name);exportRows(doc.operations,columns('stage:分组 operation_name:工序名称 piece_rate:工序单价 owner_name:负责人 op_note:备注 open_rate:开放单价'))}
-   if(action==='borrow')await inventoryDialog('借取',[...page.querySelectorAll('[data-sel]:checked')].map(x=>part[x.dataset.sel]));
+   if(action==='borrow'){
+    const chosen=[...checked.values()];
+    if(new Set(chosen.map(x=>x.warehouse)).size!==1)return pop('批量借样','请按仓库分别选择可借样衣。');
+    await inventoryDialog('借取',chosen,chosen[0])
+   }
    if(['入库','借取','盘点','出库','归还','丢样','调拨'].includes(action))await inventoryDialog(action,[r],r);
    if(action==='stock'||action==='flow'){
     let a=samples.filter(x=>action==='stock'||x.sample_status==='可生产');
@@ -274,5 +296,14 @@ async function studioPage(n,s,id){
   }catch(err){pop('操作失败',errMsg(err))}
  };
  paint()
+}
+
+function quoteTotals(rows){
+ const docs=[...new Map(rows.map(r=>[r.name,r])).values()];
+ const currencies=[...new Set(docs.map(r=>r.currency))];
+ return '匹配 '+rows.length+' 行 · '+docs.length+' 张报价单　'+currencies.map(c=>{
+  const group=docs.filter(r=>r.currency===c);
+  return c+' 整单税额 '+money(total(group,'tax'))+'　整单含税总价 '+money(total(group,'grand_total'))
+ }).join('　')
 }
 {% endraw %}

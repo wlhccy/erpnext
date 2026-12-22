@@ -176,3 +176,20 @@ assert.equal(jump.cutTab,0);
 assert.equal(floorJump(b,'生产单',jump).previous,old);
 assert.equal(old.p,4);
 console.log('PASS selection, stale targets, style navigation and list restoration');
+
+const ui=files['erpnext/garment/operations_ui.html'];
+const stock=files['erpnext/garment/ledger_ui.html'];
+const studio=files['erpnext/garment/studio_ui.html'];
+const logic=ui.slice(ui.indexOf('function orderedColumns'),ui.indexOf('function tableControls'))+
+ stock.slice(stock.indexOf('function ledgerMatch'),stock.indexOf('async function stockHistory'))+
+ studio.slice(studio.indexOf('function quoteTotals'),studio.lastIndexOf('{% endraw %}'));
+const {orderedColumns,listSort,ledgerMatch,quoteTotals}=new Function('money','total',logic+';return {orderedColumns,listSort,ledgerMatch,quoteTotals}')(v=>v.toFixed(2),(rows,k)=>rows.reduce((s,r)=>s+r[k],0));
+assert.deepEqual(Object.keys(orderedColumns({a:'A',b:'B',c:'C'},{order:['c','a','b'],hidden:['a']})),['c','b']);
+assert.deepEqual(Object.keys(orderedColumns({a:'A'},{hidden:['a']})),['a']);
+assert.deepEqual(listSort([{v:null},{v:'2'},{v:'10'}],{sortBy:{view:'a',key:'v',direction:-1}},'a').map(r=>r.v),['10','2',null]);
+assert.ok(ledgerMatch({item_code:'SKU1',skc:'T-RED',colour:'红色'},{key:'sku1',match:'精确',colour:'红',skc:'RED'}));
+assert.ok(!ledgerMatch({item_code:'SKU10'},{key:'sku1',match:'精确'}));
+const line={name:'Q1',tax:3,grand_total:33,currency:'CNY'};
+const totals=quoteTotals([line,line,{...line,name:'Q2',currency:'USD'}]);
+assert.ok(totals.includes('2 张报价单')&&totals.includes('USD')&&!totals.includes('66.00'));
+console.log('PASS column preferences, numeric order, exact SKU and quote deduplication');

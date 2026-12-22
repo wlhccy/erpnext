@@ -139,4 +139,68 @@ function bindExtras(n,s,data,filtered){
   }catch(e){pop('库位管理',esc(e.message))}
  }
 }
+
+// Table preferences are scoped to the current user, page and tab.
+function viewId(n,s){return JSON.stringify([n,s.tab||0,s.variant||0,s.cutTab||0])}
+function orderedColumns(cols,pref){
+ const keys=Object.keys(cols);
+ const order=[...new Set([...(Array.isArray(pref?.order)?pref.order:[]),...keys])].filter(k=>keys.includes(k));
+ const shown=order.filter(k=>!Array.isArray(pref?.hidden)||!pref.hidden.includes(k));
+ return Object.fromEntries((shown.length?shown:keys).map(k=>[k,cols[k]]))
+}
+function listSort(rows,s,view){
+ const sort=s.sortBy;
+ if(!sort||sort.view!==view)return rows;
+ const collator=new Intl.Collator('zh-CN',{numeric:true,sensitivity:'base'});
+ const missing=v=>v==null||v==='';
+ return rows.sort((a,b)=>{
+  const x=a[sort.key],y=b[sort.key];
+  if(missing(x)||missing(y))return Number(missing(x))-Number(missing(y));
+  const cmp=Number.isFinite(+x)&&Number.isFinite(+y)?Number(x)-Number(y):collator.compare(String(x),String(y));
+  return cmp*sort.direction
+ })
+}
+function tableControls(n,s,all,host,bar,repaint){
+ const view=viewId(n,s),storageKey='garment.grid.'+JSON.stringify([$('.account')?.textContent,view]);
+ let pref={};try{pref=JSON.parse(localStorage.getItem(storageKey)||'{}')||{}}catch{}
+ const visible=orderedColumns(all,pref);
+ const sort=s.sortBy?.view===view?s.sortBy:null;
+ if(sort&&!Object.hasOwn(visible,sort.key))delete s.sortBy;
+ const button=document.createElement('button');button.type='button';button.textContent='列设置';button.className='columnPrefs';
+ bar.append(button);
+ button.onclick=()=>{
+  const keys=Object.keys(orderedColumns(all,{order:pref.order}));
+  const rows=order=>order.map(k=>'<div class="bar" data-col="'+esc(k)+'"><label><input type="checkbox" '+(Object.hasOwn(visible,k)?'checked':'')+'> '+esc(all[k])+'</label><button type="button" class="push" data-dir="-1" aria-label="上移">↑</button><button type="button" data-dir="1" aria-label="下移">↓</button></div>').join('');
+  launch(n+' · 列设置','<div id="columnList">'+rows(keys)+'</div><button type="button" id="columnReset">恢复默认</button>',async()=>{
+   const nodes=[...canvas.querySelectorAll('[data-col]')];
+   const order=nodes.map(x=>x.dataset.col),hidden=nodes.filter(x=>!x.querySelector('input').checked).map(x=>x.dataset.col);
+   if(order.length===hidden.length)throw Error('请至少保留一列');
+   localStorage.setItem(storageKey,JSON.stringify({order,hidden}));
+   if(hidden.includes(s.sortBy?.key))delete s.sortBy
+  });
+  const box=$('#columnList');
+  box.onclick=e=>{const b=e.target.closest('[data-dir]');if(!b)return;const row=b.parentElement;
+   if(+b.dataset.dir<0&&row.previousElementSibling)row.previousElementSibling.before(row);
+   else if(+b.dataset.dir>0&&row.nextElementSibling)row.nextElementSibling.after(row);
+   unsaved=true
+  };
+  $('#columnReset').onclick=()=>{box.innerHTML=rows(Object.keys(all));box.querySelectorAll('input').forEach(x=>x.checked=true);unsaved=true}
+ };
+ function heads(){
+  const table=host.querySelector('table');if(!table)return;
+  const keys=Object.keys(visible),cells=[...table.querySelectorAll('thead th')];
+  const offset=cells.length-keys.length-1;
+  keys.forEach((key,i)=>{
+   if(['main_photo','image','photo'].includes(key))return;
+   const th=cells[i+offset];if(!th)return;
+   const active=s.sortBy?.view===view&&s.sortBy.key===key?s.sortBy.direction:0;
+   th.setAttribute('aria-sort',active===1?'ascending':active===-1?'descending':'none');
+   const btn=document.createElement('button');btn.type='button';btn.className='sortControl';btn.textContent=visible[key]+(active===1?' ↑':active===-1?' ↓':' ↕');
+   btn.onclick=()=>{s.sortBy=active===-1?null:{view,key,direction:active===1?-1:1};s.p=1;repaint()};
+   th.replaceChildren(btn)
+  })
+ }
+ return {visible,heads,sort:rows=>listSort(rows,s,view)}
+}
+
 {% endraw %}

@@ -193,3 +193,8 @@ const line={name:'Q1',tax:3,grand_total:33,currency:'CNY'};
 const totals=quoteTotals([line,line,{...line,name:'Q2',currency:'USD'}]);
 assert.ok(totals.includes('2 张报价单')&&totals.includes('USD')&&!totals.includes('66.00'));
 console.log('PASS column preferences, numeric order, exact SKU and quote deduplication');
+const receiptSummary=new Function(stock.slice(stock.indexOf('function receiptSummary'),stock.indexOf('function receiptEditor'))+';return receiptSummary')();
+const batch=[{unit:'件',quantity:'2',rate:'2.5'},{unit:'件',quantity:'3',rate:'4'},{unit:'米',quantity:'1.5',rate:'2'},{unit:'米',quantity:'',rate:'10'}];
+assert.deepEqual(receiptSummary(batch),{active:batch.slice(0,3),amount:20,quantities:'5 件 / 1.5 米'});
+assert.deepEqual(receiptSummary(batch.map(x=>({...x,quantity:''}))),{active:[],amount:0,quantities:'0'});
+console.log('PASS receipt totals by unit and blank quantities');

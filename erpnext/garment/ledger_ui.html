@@ -17,7 +17,7 @@ async function ledgerData(n,tab=0){
   return {rows,tabs,cols,dt,pay,stock}
  }
  const tabs=[n+'列表','次品库存列表','报废库存列表','库存预警','入库明细','发货明细','调拨明细','盘点明细','销售发货','客退','出入库草稿'];
- const [catalog,warehouses]=await Promise.all([list('Item','item_code item_name is_sales_item is_purchase_item item_group stock_uom image safety_stock has_variants disabled',[['is_stock_item','=',1]]),list('Warehouse','company disabled is_group',[['is_group','=',0]])]);
+ const [catalog,warehouses]=await Promise.all([list('Item','item_code item_name is_sales_item is_purchase_item item_group stock_uom image safety_stock has_variants variant_of disabled',[['is_stock_item','=',1]]),list('Warehouse','company disabled is_group',[['is_group','=',0]])]);
  function category(r){
   const group=r.item_group||'',label=r.item_name||'';
   if(/[胚坯]衫/.test(group))return '胚衫库存';
@@ -72,10 +72,91 @@ async function ledgerData(n,tab=0){
  return {...base,rows:rows.filter(r=>tab!==3||r.actual_qty<Number(r.safety_stock||0)),cols,dt:'Item'}
 }
 
+function receiptSummary(lines){
+ const units=new Map(),active=[];
+ let amount=0;
+ for(const line of lines){
+  const qty=Number(line.quantity);
+  if(!qty)continue;
+  active.push(line);
+  units.set(line.unit,(units.get(line.unit)||0)+qty);
+  amount+=qty*Number(line.rate||0)
+ }
+ return {active,amount,quantities:[...units].map(([unit,v])=>Number(v.toFixed(6))+' '+unit).join(' / ')||'0'}
+}
+function receiptEditor(data,row,wh,options,stores){
+ const byCode=new Map(data.items.filter(x=>!x.disabled).map(x=>[x.name,x]));
+ const start=row.item_code||'';
+ let loading=false;
+ launch('新增入库 · 商品入库',
+  '<div class="studioFields">'+fieldBox('选择商品','sku',start,options)+fieldBox('仓库','warehouse',row.warehouse||wh,stores,true)+
+  fieldBox('入库时间','posting','','datetime-local')+fieldBox('备注说明','note')+'</div>'+
+  '<div class="bar">'+cmd('addSKU','添加商品')+cmd('allSizes','添加同款全部颜色尺码','')+cmd('resetQty','重置数量','')+'<b class="push" id="receiptTotal"></b></div>'+
+  '<div class="scroll"><table><thead><tr><th>序号</th><th>商品</th><th>颜色</th><th>尺码</th><th>本次入库数</th><th>单位</th><th>入库单价</th><th>库位</th><th>操作</th></tr></thead><tbody id="receiptRows"></tbody></table></div>'+
+  '<p>库位留空沿用所选仓库。仅保存数量大于零的行。时间留空使用系统时间，审核提交后更新库存。</p>',async()=>{
+   if(loading)throw Error('正在加载商品规格，请稍候');
+   const {active}=read();
+   if(!active.length)throw Error('请添加商品并填写本次入库数');
+   if(active.some(x=>!(+x.rate>0)))throw Error('请填写入库商品的单价');
+   const {warehouse,note,posting}=Object.fromEntries(new FormData(canvas));
+   const name=await ledgerCall('receipt_draft',{warehouse,note,posting,lines:active.map(({item_code,quantity,rate,warehouse})=>({item_code,quantity,rate,warehouse}))});
+   return '已生成 '+name+'，请在出入库草稿中核对。'
+  },true);
+ const body=$('#receiptRows'),sku=canvas.elements.sku,store=canvas.elements.warehouse;
+ const action=k=>canvas.querySelector('[data-st="'+k+'"]');
+ const read=()=>receiptSummary([...body.rows].map(tr=>({item_code:tr.dataset.code,unit:byCode.get(tr.dataset.code).stock_uom,
+  quantity:tr.querySelector('.qty').value,rate:tr.querySelector('.rate').value,warehouse:tr.querySelector('select').value})));
+ function sync(){
+  const {active,quantities,amount}=read();
+  $('#receiptTotal').textContent=active.length+' 行　合计 '+quantities+'　金额 '+money(amount)
+ }
+ function locations(){
+  const company=stores.find(s=>s.name===store.value)?.company;
+  for(const sel of body.querySelectorAll('select')){
+   sel.innerHTML=optionList(stores.filter(s=>s.company===company),sel.value).replace('请选择','沿用仓库');
+   sel.disabled=!company
+  }
+ }
+ store.onchange=locations;
+ body.oninput=sync;
+ async function add(group,initial=false){
+  if(loading||pending)return;
+  const item=byCode.get(sku.value),error=$('#studioError');
+  if(!item){error.textContent='请先选择商品';return}
+  const existing=new Set([...body.rows].map(tr=>tr.dataset.code));
+  const codes=group&&item.variant_of?[...byCode.values()].filter(x=>x.variant_of===item.variant_of&&!existing.has(x.name)).map(x=>x.name):[item.name];
+  if(!codes.length){error.textContent='同款规格已全部添加';return}
+  if(codes.length+body.rows.length>200){error.textContent='每张单最多 200 行，请分批添加';return}
+  loading=true;error.textContent='正在加载规格…';
+  try{
+   const specs=await ledgerCall('receipt_attributes',{codes});
+   if(!body.isConnected)return;
+   for(const code of codes){
+    const tr=body.insertRow(),attr=specs[code]||{};
+    tr.dataset.code=code;
+    tr.innerHTML='<td></td><td>'+esc(code)+'</td><td>'+esc(attr.colour||'—')+'</td><td>'+esc(attr.size||'—')+'</td>'+
+     '<td><input class="qty" type="number" min="0" step="any" aria-label="本次入库数"></td><td>'+esc(byCode.get(code).stock_uom)+'</td>'+
+     '<td><input class="rate" type="number" min="0" step="any" aria-label="入库单价"></td><td><select aria-label="库位"></select></td><td>'+cmd('remove','删除','recordLink')+'</td>';
+    tr.querySelector('button').onclick=()=>{tr.remove();unsaved=true;sync()}
+   }
+   error.textContent='';locations();sync();if(!initial)unsaved=true
+  }catch(e){if(body.isConnected)error.textContent=e.message}
+  finally{loading=false}
+ }
+ action('addSKU').onclick=()=>add(false);
+ action('allSizes').onclick=()=>add(true);
+ action('resetQty').onclick=()=>{
+  if(!read().active.length||!confirm('清空所有入库数量？保留商品、单价和库位。'))return;
+  body.querySelectorAll('.qty').forEach(el=>el.value='');unsaved=true;sync()
+ };
+ sync();if(start)add(false,true)
+}
+
 function stockEditor(action,data,row={},wh=''){
  const options=data.items.filter(x=>!x.disabled).map(x=>({name:x.name,label:x.item_code+' · '+x.item_name+' / '+x.stock_uom}));
  const stores=data.warehouses.filter(x=>!x.disabled);
- launch('新增'+action+' · 保存草稿',fieldBox('商品', 'item_code',row.item_code,options,true)+fieldBox(action==='调拨'?'调出仓库':'仓库','warehouse',row.warehouse||wh,stores,true)+(action==='调拨'?fieldBox('调入仓库','target','',stores,true):'')+fieldBox('数量','quantity','','number',true)+(action==='入库'?fieldBox('入库单价','rate','','number',true):'')+fieldBox('备注','note')+'<p>数量按库存单位填写。保存后请在出入库草稿中审核提交，提交后更新库存。</p>',async()=>{
+ if(action==='入库')return receiptEditor(data,row,wh,options,stores);
+ launch('新增'+action+' · 保存草稿',fieldBox('商品', 'item_code',row.item_code,options,true)+fieldBox(action==='调拨'?'调出仓库':'仓库','warehouse',row.warehouse||wh,stores,true)+(action==='调拨'?fieldBox('调入仓库','target','',stores,true):'')+fieldBox('数量','quantity','','number',true)+fieldBox('备注','note')+'<p>数量按库存单位填写。保存后请在出入库草稿中审核提交，提交后更新库存。</p>',async()=>{
   let name=await ledgerCall('stock_draft',{action,...Object.fromEntries(new FormData(canvas))});
   return '已生成 '+name+'，请在出入库草稿中核对。'
  })

@@ -1,11 +1,27 @@
 import frappe
 from frappe.tests.utils import FrappeTestCase
-from erpnext.garment.ledger import stock_draft, settlement_draft
+from erpnext.garment.ledger import stock_draft, settlement_draft, receipt_draft, receipt_attributes
 from erpnext.stock.doctype.item.test_item import make_item
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 
 
 class TestLedger(FrappeTestCase):
+    def test_batch_receipt(self):
+        wh, dest = "_Test Warehouse - _TC", "_Test Warehouse 1 - _TC"
+        a, b = [make_item(properties={"is_stock_item": 1}).name for _ in range(2)]
+        self.assertEqual(receipt_attributes([a, b]), {a: {}, b: {}})
+        rows = [dict(item_code=a, quantity=3, rate=4), dict(item_code=b, quantity=5, rate=6, warehouse=dest)]
+        stamp = frappe.utils.today() + "T08:15"
+        doc = frappe.get_doc("Stock Entry", receipt_draft(wh, rows, "批量入库", stamp))
+        self.assertEqual(doc.docstatus, 0)
+        self.assertEqual(str(doc.posting_time).lstrip("0")[:4], "8:15")
+        self.assertEqual([(x.item_code, x.qty, x.basic_rate, x.t_warehouse) for x in doc.items],
+                         [(a, 3, 4, wh), (b, 5, 6, dest)])
+        before = frappe.db.count("Stock Entry")
+        for bad in [[], rows[:1] * 2, [rows[0], dict(rows[1], rate=0)], [dict(rows[0], quantity=-1)]]:
+            self.assertRaises(frappe.ValidationError, receipt_draft, wh, bad)
+        self.assertEqual(frappe.db.count("Stock Entry"), before)
+
     def test_inventory(self):
         wh, dest = "_Test Warehouse - _TC", "_Test Warehouse 1 - _TC"
         code = make_item(properties={"is_stock_item": 1}).name

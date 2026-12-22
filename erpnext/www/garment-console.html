@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>服装 ERP</title><style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:#303744;background:#f5f7fa;--blue:#126ff7;--line:#e4e8ef;--rail:150px}
+button,input,select{font:inherit;color:inherit;border:1px solid #dce1ea;border-radius:4px;background:white;padding:6px 13px;min-width:0}button,a{cursor:pointer}a{color:var(--blue);text-decoration:none}button:hover,a:hover{color:#075dcf;background:#eef6ff}button.primary,.active{background:var(--blue);color:white;border-color:var(--blue)}button.primary:hover{background:#005bd4}button:disabled{opacity:.45;cursor:default}
+aside{position:fixed;inset:0 auto 0 0;width:var(--rail);overflow:auto;background:var(--blue);color:white;scrollbar-width:thin;scrollbar-color:#ffffff50 transparent;z-index:3}
+aside button,summary{padding:0 20px;display:flex;gap:12px;align-items:center;width:100%;height:55px;color:white;border:0;background:none;border-radius:0;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}summary:after{content:'⌄';margin-left:auto}details[open] summary:after{transform:rotate(180deg)}aside button:hover,summary:hover{background:#ffffff19;color:white}details button{height:48px;padding-left:39px;font-size:14px}aside button.selected{background:#e6f2ff;color:var(--blue)}aside svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.brand{height:58px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:17px;font-weight:600;position:sticky;top:0;background:var(--blue)}.brand svg{width:31px;height:31px}
+main{margin-left:var(--rail)}body.fold aside{display:none}body.fold main{margin:0}header,#tabs{background:white;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:0 15px;height:50px;white-space:nowrap}header button{border:0;padding:3px 7px;font-size:18px}.avatar{background:#99cadd;color:white;padding:4px 10px;border-radius:4px;font-size:18px}.push{margin-left:auto}#tabs{height:35px;gap:5px;overflow:auto;scrollbar-width:none}#tabs button{padding:2px 9px;font-size:12px;border-radius:0}#tabs span{padding-left:10px}
+#page{padding:10px}.panel{padding:20px;background:white;border:1px solid var(--line);border-radius:5px;box-shadow:0 3px 12px #1c305012;min-width:0;margin-bottom:10px}.split{display:grid;grid-template-columns:minmax(205px,24%) minmax(0,1fr);gap:10px;align-items:start}.filters,.bar,.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.filters{gap:17px 22px;margin-bottom:20px}.filters label{display:flex;align-items:center;gap:12px;font-weight:600;color:#60646c}.filters input,.filters select{width:185px;font-weight:400}.bar{margin-bottom:14px;gap:8px}.bar button{padding:5px 11px}.scroll{overflow:auto;max-height:calc(100vh - 268px)}table{border-collapse:separate;border-spacing:0;width:100%;text-align:left;white-space:nowrap}td,th{padding:11px 13px;border-bottom:1px solid var(--line);max-width:320px;overflow:hidden;text-overflow:ellipsis}th{background:#f6f7fa;color:#606771;position:sticky;top:0}tr:hover td{background:#f3f8ff}td img,.thumb{width:50px;height:50px;object-fit:contain;vertical-align:middle}.muted,small{color:#8692a5}.empty{text-align:center;padding:48px;color:#8791a4}.sub{display:flex;gap:18px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow:auto}.sub button{border:0;border-radius:0;padding:8px 0;white-space:nowrap}.sub .on{color:var(--blue);border-bottom:2px solid var(--blue)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px}.tile{padding:18px;border:1px solid var(--line);text-align:left;border-radius:5px;background:white}.tile strong{display:block;font-size:24px;color:var(--blue);margin-top:10px}.tile img{width:100%;height:155px;object-fit:contain;background:#f7f9fb}.side button{width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);padding:12px}.side input{width:100%;margin:8px 0}h3{font-size:16px;margin:0 0 16px}dialog{border:0;border-radius:6px;width:min(94vw,1400px);height:91vh;padding:0}dialog::backdrop{background:#18243d66}dialog iframe{width:100%;height:calc(100% - 51px);border:none}.error{color:#ba342b;padding:16px}progress{accent-color:var(--blue)}.screen{background:#0c2043;color:#ebf4ff;min-height:80vh;padding:26px}.screen td,.screen th,.screen .tile{background:#122f59;color:white;border-color:#28466e}.screen strong,.screen a{color:#5cdbff}
+@media(max-width:760px){body{--rail:134px}main{margin:0}aside{top:50px}header{gap:5px;font-size:12px}.account{display:none}.split{display:block}.panel{padding:12px}.filters label,.filters input{width:100%}.filters label{white-space:nowrap}.grid{grid-template-columns:1fr 1fr}.scroll{max-height:60vh}}
+#drop{display:flex;align-items:center;justify-content:center;gap:15px;color:var(--blue);cursor:pointer;border:1px dashed #98bfff;padding:14px;background:#f5faff;margin-bottom:16px}.plan{border-top:1px solid var(--line);padding:20px 0}.qty{width:100px}.sheet{margin-bottom:20px}textarea{width:100%;font:inherit;min-height:100px;border:1px solid var(--line);padding:12px}#notice{color:#bc4217;cursor:pointer}#labelprint{width:350px;height:auto;text-align:center;padding:15px}#labelqr{width:240px;display:block;margin:auto}#editor header{position:sticky;top:0;z-index:2}#editor .op input{max-width:40%}@media print{body:has(#labelprint[open])>:not(#labelprint),#labelprint button{display:none}#labelprint{position:static;display:block}#labelprint:not([open]){display:none}}#record{width:min(1240px,96vw);height:94vh;background:#f4f6fa;color:#323844}#record>header{position:sticky;top:0;z-index:5;padding:0 18px;box-shadow:0 2px 6px #22304b0b}#recordBack{font-size:14px;color:var(--blue)}#recordBody{padding:14px}.recordTools,.recordSection{background:white;border:1px solid var(--line);border-radius:5px;margin-bottom:12px;padding:16px 20px}.recordTools strong{font-size:17px;overflow-wrap:anywhere}.recordSection h3{border-left:3px solid var(--blue);padding-left:10px;font-size:15px;line-height:18px}.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}.facts>div{display:flex;min-height:46px;align-items:stretch;background:white}.facts span{padding:12px;flex:0 0 100px;background:#f7f9fc;color:#636d7a}.facts b{display:flex;align-items:center;flex:1;min-width:0;padding:9px 13px;font-weight:400;overflow-wrap:anywhere;white-space:pre-wrap}.facts input,.facts select{width:100%}.facts>div:has(textarea),.facts>div:only-child{grid-column:1/-1}.facts img{width:104px;height:104px}.recordLink{background:none;border:0;padding:4px 6px;color:var(--blue);overflow-wrap:anywhere;text-align:left}.recordSection .empty{padding:18px}.recordSection .scroll{max-height:360px}.recordSection .editOp input{flex:1}.recordSection form input{max-width:120px}#page .scroll td:last-child,#page .scroll th:last-child{position:sticky;right:0;background:white;box-shadow:-3px 0 5px #2434570a}#page .scroll th:last-child{background:#f6f7fa;z-index:2}#page .screen .scroll td:last-child,#page .screen .scroll th:last-child{background:#122f59}#page .screen .recordLink{color:#5cdbff}#recordNotice:not(:empty){position:sticky;top:50px;background:white;z-index:2}
+@media(max-width:950px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){ #record{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}#recordBody{padding:7px}.recordSection,.recordTools{padding:12px}.facts{grid-template-columns:1fr}.facts span{flex-basis:90px}#record>header{padding:0 6px;gap:5px}#record>header a{font-size:11px}#page .scroll td:last-child{max-width:112px;white-space:normal}.recordSection .editOp input{width:35%}}body{--blue:#136ef8;--line:#e6e9ef;color:#606266;font:14px/1.5 "Helvetica Neue",Helvetica,"PingFang SC","Microsoft YaHei",sans-serif}button{font-size:12px;padding:7px 15px}input::placeholder{color:#c0c4cc}aside{z-index:12}.brand{font-size:14px;height:50px}aside button,summary{font-size:14px;height:56px}nav>button{gap:14px}aside details button{height:54px}.brand svg{stroke-width:2.4}main>header{box-shadow:0 1px 4px #00152914;position:relative;color:#303133}#crumb{word-spacing:6px}#crumb span{color:#97a8be}#tabs{height:34px;box-shadow:0 1px 3px #0000000d}#tabs button{height:26px;padding:0 8px}#guide{font-size:12px;padding:5px 15px}.avatar{height:40px;width:40px;text-align:center;font-size:20px;padding:5px}.who{font-size:12px;line-height:18px;max-width:145px;overflow:hidden;text-overflow:ellipsis}#full{font-size:22px;color:#606266}#fold{color:#111}#helpBox,#workBox{width:min(610px,94vw);height:auto;max-height:90vh;color:#606266}#helpBox article,#workBody{padding:20px}#workBody textarea{margin:12px 0}#workBody input{max-width:100%}#workBody .bar{margin-top:16px;justify-content:flex-end}
+@media(min-width:761px){body.slim{--rail:54px}body.slim aside{overflow:visible}body.slim .brand{font-size:0;gap:0}body.slim nav>button,body.slim summary{padding:0;flex-direction:column;justify-content:center;gap:3px;font-size:12px}body.slim summary:after{display:none}body.slim details[open] summary{background:#acd0ff;color:var(--blue)}body.slim details button{display:none}body.slim details.fly button{display:block;padding:0 20px;text-align:left;font-size:12px}body.slim details.fly .submenu{position:fixed;left:54px;background:var(--blue);color:white;box-shadow:0 2px 12px #0002;width:196px;max-height:95vh;overflow:auto;border-left:5px solid white}body.slim aside svg{stroke-width:2}body.slim #page.work{padding:20px 10px 10px 4px}}
+#page.work{padding:20px 10px}#page.work.cut{padding:10px 10px 10px 4px;background:white}.work .panel{padding:20px;box-shadow:none;border:0;border-radius:6px}.work.cut .panel{padding:0}.fline{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-bottom:11px}.fline label{display:flex;align-items:center;gap:12px;font-weight:600;white-space:nowrap}.fline input,.fline select{width:187px;height:32px;font-size:13px;padding:0 14px;font-weight:400}.fline select{background:#fff;color:#606266}.fline input:focus,.fline select:focus{outline:1px solid var(--blue)}.fline .switch{appearance:none;width:40px;height:20px;border:0;border-radius:20px;background:#dcdfe6;padding:2px;margin:0;cursor:pointer}.switch:checked{background:var(--blue)}.switch:before{display:block;content:"";background:white;border-radius:50%;width:16px;height:16px}.switch:checked:before{margin-left:auto}.dates{border:1px solid #dcdfe6;border-radius:4px;display:flex;align-items:center;height:32px;font-weight:400;padding:0 8px;gap:5px}.dates input{border:0;width:153px;height:28px}.work .recordLink{font-size:14px}.work .toolbar,.pages,.mode,.work .cmd{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.work .toolbar{margin-bottom:10px;gap:12px}.work .cmd{gap:5px}.work .toolbar button{white-space:nowrap;padding:5px 15px;height:28px}.work .pages{margin-left:auto;gap:10px;font-size:13px}.work .pages button,.work .pages input{min-width:30px;padding:0 7px;text-align:center;height:28px}.work .pages select{padding:3px 10px;height:28px;font-size:13px}.pages input{width:46px}.pages button:not(.active){background:#f4f4f5;border:0}.work .round{border-radius:50%;border:1px solid #dcdfe6!important;background:white!important}.mode{gap:0}.mode button{border-radius:0;margin-left:-1px}.mode button:first-child{border-radius:4px 0 0 4px}.mode button:last-child{border-radius:0 4px 4px 0}.work .warn,.work .gray,.work .red{color:white;border:0;background:#ffb710}.work .gray{background:#909399}.work .red{background:#f95050}.stats{display:flex;flex-wrap:wrap;gap:20px;margin:10px 0}.stats button{flex:0 1 310px;height:50px;color:white;font-size:14px;font-weight:600;border:0;border-radius:6px;background:linear-gradient(120deg,#ff9e9f,#ff6565)}.stats button:nth-child(2){background:linear-gradient(120deg,#9ed6ff,#3ca9ff)}.stats button:nth-child(3){background:linear-gradient(120deg,#ffb67f,#ff8123)}.stats button:nth-child(4){background:linear-gradient(120deg,#95dfbb,#28b985)}.stats button.chosen{box-shadow:0 0 0 2px white,0 0 0 4px #478de8}.jobs{overflow:auto}.job{display:grid;grid-template-columns:100px 300px 150px minmax(245px,1fr);min-width:795px;border:2px solid #f2f2f2;min-height:150px;margin:10px 0 20px;color:#303133}.job>div{border-right:2px solid #f2f2f2;padding:5px 10px;line-height:25px;overflow-wrap:anywhere}.job .art{padding:0;position:relative;background:#e3e3e3;text-align:center}.art input{position:absolute;left:0;top:0}.job .art img{width:100%;height:96px;object-fit:contain}.art small{display:block;font-size:12px;background:#f5f5f6;margin:2px 6px;line-height:18px}.job .recordLink{padding:0}.job .r{float:right}.job .twins{display:grid;grid-template-columns:1fr 1fr;gap:4px}.job .remark{color:#f33;padding-left:5px}.job .steps{display:flex;flex-wrap:wrap;align-content:center;gap:14px}.steps progress{display:block;width:112px;height:10px}.steps small{float:right;padding-left:6px}.cutTabs{display:flex;background:#f5f7fa;border:1px solid #dcdfe6;overflow:auto}.cutTabs button{background:none;border:0;font-size:14px;color:#909399;padding:10px 20px;white-space:nowrap}.cutTabs button.on{background:white;color:var(--blue);border-inline:1px solid #dcdfe6;border-radius:0}.cutBox{padding:15px;border:1px solid #dcdfe6;border-top:0}.cutBox .toolbar{background:#f8f8fa;border:1px solid #e5e7eb;padding:6px}.cutBox b{color:var(--blue)}.work .scroll{max-height:62vh}.work td,.work th{text-align:center;border-right:1px solid #e2e5ea;min-width:80px;white-space:normal;overflow-wrap:anywhere}.work table{border:1px solid var(--line)}.work td{height:92px}.work th{height:44px;color:#555d6c;background:#f8f8fa}.work .tag{border:1px solid #e7e7e9;background:#f4f4f5;color:#909399;font-size:12px;padding:5px 9px;border-radius:4px;white-space:nowrap}.work .tag.green{background:#e9faf1;color:#35bf7b;border-color:#ceefdb}.work .scroll td:last-child{min-width:140px}.work .long{min-width:172px}.work .scroll .recordLink{padding:3px}.work .cutHint{color:#f33}.work .cutHint em{color:black;font-style:normal}
+.dash{display:grid;grid-template-columns:58fr 42fr;gap:15px;max-width:1265px}.dash section{background:white;border-radius:6px;min-width:0}.dash h3{display:flex;align-items:center;gap:12px;color:#303133;padding:14px 16px;border-bottom:1px solid #ebeef5;flex-wrap:wrap}.dash .news{grid-row:1/3;grid-column:2;align-self:start;min-height:374px}.dash .tasks,.dash .shortcuts{min-height:257px}.quick{display:flex;gap:12px;padding:0 16px 16px;flex-wrap:wrap}.quick button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;width:120px;min-height:99px;border-radius:8px;border-color:#ebeef5}.quick svg{stroke:var(--blue);fill:none;stroke-width:1.8;width:26px;height:26px}.blank{display:grid;place-items:center;height:270px;color:#909399}.blank svg{display:block;margin:0 auto 18px;width:160px}.dash #news{padding:0 16px}.dash .quick button:hover{border-color:var(--blue)}@media(max-width:760px){.dash{display:block}.dash section{margin-bottom:10px}.fline label{width:100%;justify-content:space-between}.dates input{width:96px;padding:0}.work .panel,.cutBox{padding:8px}.stats{gap:8px}.stats button{flex:1 1 42%;padding:4px}.work .pages{gap:4px;margin-left:0}.work .toolbar button{padding:4px 7px}.work .mode button{font-size:11px}#page.work{padding:6px}.who{display:none}.quick button{width:94px}#guide{padding:4px}#crumb{font-size:12px;word-spacing:0}}.dash h3 button{font-weight:400;height:32px;padding-block:4px}.dash .shortcuts h3 button:nth-of-type(2){background:#13ce66;border-color:#13ce66}.dash .shortcuts h3 button:nth-of-type(3){background:#ffba00;border-color:#ffba00}.work .scroll th{white-space:nowrap;min-width:100px}.work .scroll th.long{min-width:170px}.work .scroll td{min-width:100px}.work .scroll td:last-child{min-width:155px}.work .scroll td img{display:block;margin:auto}.work .job>div{line-height:23px}.work .job .recordLink{line-height:23px}.work .stats:empty{display:none}.work .toolbar .mode{gap:0}.work .toolbar .mode button{padding-inline:14px}
+@media(min-width:761px){.stats button{flex:1 1 0;max-width:310px}.work.cut .fline:nth-child(2) select{width:clamp(125px,12.7vw,187px)}.work.cut .fline{column-gap:16px}.work.cut .fline .dates input{width:clamp(105px,11vw,153px)}.work .toolbar .mode{flex:1 1 160px;max-width:410px}.work .toolbar .cmd{flex-shrink:0}.work .job{min-height:150px}.work .job .twins{gap:1px 4px}}
+#studioModal{height:auto;width:min(640px,95vw);max-height:94vh;color:#606266}#studioModal.wide{width:min(1460px,96vw)}#studioModal>header{position:sticky;top:0;z-index:6}#studioCanvas{padding:18px 22px}#studioCanvas>label,.studioFields label{display:flex;align-items:center;gap:8px;font-weight:500;margin:5px 0}#studioCanvas label i{color:#f44;font-style:normal}#studioCanvas label>span{flex:0 0 96px;text-align:right}#studioCanvas label input,#studioCanvas label select{flex:1;min-width:0;width:135px;height:34px}#studioCanvas .scroll{max-height:47vh}#studioCanvas td{padding:6px}#studioCanvas th{font-weight:500}#studioCanvas tbody{counter-reset:row}#studioCanvas tr td:first-child:before{counter-increment:row;content:counter(row)}#studioCanvas td input:not([type=checkbox]),#studioCanvas td select{min-width:105px;width:100%;padding:6px 8px}#studioCanvas td input[type=number]{min-width:80px}#studioCanvas h3{margin:12px 0;padding-left:10px;border-left:3px solid var(--blue);font-weight:500}#studioModal>footer{display:flex;position:sticky;bottom:0;background:white;border-top:1px solid var(--line);padding:12px 22px;align-items:center;gap:12px;z-index:6}#studioError{color:#e64343;overflow-wrap:anywhere}#studioSave{flex-shrink:0}.stickyNav{position:sticky;top:50px;display:flex;overflow:auto;background:white;z-index:3;padding:8px 0;border-bottom:1px solid var(--line)}.stickyNav button{border:0;color:var(--blue);white-space:nowrap;font-size:14px}.studioSec{scroll-margin-top:118px;padding:6px 0 15px}.studioFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(238px,1fr));gap:8px 16px}.sampleHead{display:grid;grid-template-columns:175px 1fr;gap:20px}#photoDrop{display:flex;justify-content:center;align-items:center;flex-direction:column;position:relative;color:var(--blue);border:1px dashed #90b8fa;border-radius:6px;background:#f6faff;height:215px;cursor:pointer}#photoDrop span{flex:none!important;text-align:center!important}#samplePreview[src]{width:100%;height:100%;position:absolute;object-fit:contain;background:white}#studioRows td{height:50px}#studioRows td:last-child{min-width:170px}#studioRows th{min-width:116px}.patternGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:18px}.patternGrid article{border:1px solid #e1e6ee;border-radius:5px;overflow:hidden;background:white}.patternGrid article:hover{box-shadow:0 3px 14px #22365b19}.patternPic{border:none;padding:0;background:#f6f8fb;width:100%;height:175px;border-radius:0}.patternPic img{object-fit:contain;height:100%;width:100%}.patternPic svg{stroke:#c2cedf;stroke-width:1.1;fill:none;width:60px}.patternText{padding:12px 14px 0}.patternText strong{font-size:15px;color:#303133}.patternText b{color:#fc6540}.patternGrid footer{display:flex;border-top:1px solid #edf0f4;justify-content:space-evenly;padding:6px 0}.studioPage .toolbar{margin:16px 0}.studioPage .sub button{padding:10px 5px;font-size:14px}.studioPage .sub button.on{font-weight:600}#studioRows .recordLink{font-size:13px}@media(max-width:740px){.sampleHead{display:block}.studioFields{grid-template-columns:1fr}.stickyNav{top:50px}.studioPage .toolbar{gap:6px}#studioCanvas{padding:10px}}.opTrend{margin:8px 0 15px;padding:14px 20px;border:1px solid #e5edf7;border-radius:5px;display:grid;gap:9px}.opTrend div{display:grid;grid-template-columns:minmax(90px,24%) 1fr minmax(80px,14%);align-items:center;gap:16px}.opTrend span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opTrend progress{width:100%;height:12px;accent-color:#409eff}.opTrend b{text-align:right}.filters label input[type=date]{width:136px}#batchPrint{width:min(900px,96vw);max-height:90vh}#batchLabels{padding:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#batchLabels article{display:flex;align-items:center;border:1px dashed #bbb;padding:8px;break-inside:avoid;overflow-wrap:anywhere}#batchLabels img{width:30mm;height:30mm}#batchLabels p{font-size:12px}@media print{body:has(#batchPrint[open])>:not(#batchPrint),#batchPrint header{display:none!important}body:has(#batchPrint[open]),#batchPrint[open]{display:block!important;position:static!important;overflow:visible!important;max-height:none!important;height:auto!important;width:100%!important;box-shadow:none!important;border:none!important}#batchPrint::backdrop{background:white}#batchLabels{padding:0;gap:3mm}}#page th button.sortControl{font:inherit;background:none;border:0;padding:0;line-height:inherit;height:auto;color:inherit;white-space:nowrap}#page th[aria-sort=ascending] button,#page th[aria-sort=descending] button,#page th button.sortControl:hover{color:#409eff}#columnList{max-height:55vh;overflow:auto;margin-bottom:12px}#columnList .bar{padding:5px 10px;margin:0;border-bottom:1px solid #eef0f5}#columnList input{width:auto}#columnList button{padding:3px 10px;height:28px}#page .scroll tbody tr:hover td{background-color:#eff7ff}#page .screen .scroll tbody tr:hover td{background-color:#214677}#ledgerPager input{width:55px}</style></head><body>
+<aside><div class="brand"><svg viewBox="0 0 24 24"><path d="M8 3 2 6l2 5 3-1v11h10V10l3 1 2-5-6-3c-1 4-7 4-8 0Z"/></svg>服装 ERP</div><nav></nav></aside>
+<main><header><button id="fold" title="收起或展开菜单">☰</button><div id="crumb"></div><button id="guide" class="primary push">❔ 帮助中心</button><button id="full" title="全屏">⛶</button><span class="avatar">{{ username[0]|e }}</span><div class="who"><span class="account">{{ username|e }}</span><br><a href="/app/garment">服装 ERP ▾</a></div></header><div id="tabs"></div><div id="page"></div></main>
+<dialog><header><b id="title"></b><a class="push" target="_blank" rel="noopener" id="external">独立打开</a><button id="close">关闭 ×</button></header><iframe title="业务单据"></iframe></dialog>
+<dialog id="batchPrint"><header>批量打印预览<button id="printNow" class="push primary" onclick="window.print()">打印</button><button onclick="this.closest('dialog').close()">×</button></header><div id="batchLabels"></div></dialog><dialog id="editor"></dialog><dialog id="labelprint"><img id="labelqr" alt="扫码上数"><h3 id="labelname"></h3><button onclick="window.print()">打印二维码</button> <button onclick="this.closest('dialog').close()">关闭</button></dialog><dialog id="record"><header><button id="recordBack">‹ 返回列表</button><b id="recordTitle"></b><a id="advanced" class="push" target="_blank" rel="noopener">ERPNext 原单 ↗</a></header><div id="recordBody"></div></dialog><dialog id="workBox"><header><b id="workTitle"></b><button class="push" id="workClose">×</button></header><div id="workBody"></div></dialog><dialog id="studioModal"><header><strong id="studioTitle"></strong><button class="push" id="studioClose" type="button">×</button></header><form id="studioCanvas"></form><footer><span id="studioError" role="alert"></span><button id="studioSave" class="primary push">立即保存</button></footer></dialog><script>
+const csrf={{ csrf|tojson }};
+const defaultCompany={{ default_company|tojson }};
+{% raw %}
+const $=q=>document.querySelector(q), page=$('#page'), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const groups={
+数据:'经营分析 客户分析 样板分析 合作工厂分析 爆款排行 大货分析 旧待交货看板',
+样衣:'样衣管理 样衣成本 借样管理 报价管理',
+生产:'生产单 裁床管理 生产进度 生产质检 工序模版 款式工价 生产统计 生产大屏',
+仓库:'库位管理 成品库存 物料库存 胚衫库存',
+财务:'收支管理 应付账单 应收账单 工资结算',
+档案:'物料档案 工厂管理 工艺厂管理 供应商管理 成品供应商 客户管理 员工管理',
+设置:'打印中心 权限管理 系统设置'};
+const icons=['M3 20V4m0 16h18M7 16v-5m5 5V5m5 11V8','M8 3 2 6l2 5 3-1v11h10V10l3 1 2-5-6-3c-1 4-7 4-8 0Z','M3 21V3h4v9l7-5v5l7-5v14ZM8 16h1m5 0h1','M2 9l10-6 10 6v12H2ZM6 21V11h12v10M6 15h12','M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M8 7l4 5 4-5m-8 5h8m-8 3h8m-4-3v6','M3 3h4v18H3zM10 3h4v18h-4zM16 4l4-1 3 17-4 1z','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0m-6 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0M12 1v3m0 16v3M1 12h3m16 0h3'];
+const menu=n=>'<button data-go="'+n+'">'+n+'</button>';
+$('nav').innerHTML='<button data-go="首页"><svg viewBox="0 0 24 24"><path d="M2 11 12 2l10 9h-3v10h-5v-7h-4v7H5V11Z" fill="currentColor"/></svg>首页</button>'+Object.entries(groups).map(([k,v],i)=>'<details><summary><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg>'+k+'</summary><div class="submenu">'+v.split(' ').map(menu).join('')+'</div></details>').join('');
+const routes=['首页',...Object.values(groups).join(' ').split(' ')];
+let tabs=['首页'], current='', version=0, states={}, timer;
+const slug=d=>d.toLowerCase().replaceAll(' ','-'), url=(d,n)=>'/app/'+slug(d)+(n?'/'+encodeURIComponent(n):'');
+function show(title,path){$('#title').textContent=title;$('#external').href=path;$('iframe').src=path;$('dialog:first-of-type').showModal()}
+$('#close').onclick=()=>$('dialog:first-of-type').close();
+$('dialog:first-of-type').onclose=()=>{$('iframe').src='about:blank';render()};
+document.body.classList.toggle('slim',innerWidth>=761&&innerWidth<1550);
+$('#fold').onclick=()=>document.body.classList.toggle(innerWidth<761?'fold':'slim');
+document.querySelectorAll('nav details').forEach(el=>{
+ const reveal=()=>{if(!document.body.classList.contains('slim')||innerWidth<761)return;
+ el.open=true;el.classList.add('fly');const box=el.querySelector('.submenu');box.style.top=Math.max(0,Math.min(innerHeight-box.offsetHeight-6,el.getBoundingClientRect().top))+'px'};
+ el.onmouseenter=reveal;el.onmouseleave=()=>{el.classList.remove('fly');if(document.body.classList.contains('slim'))el.open=!!el.querySelector('.selected')};
+ el.querySelector('summary').onclick=e=>{if(innerWidth>760&&document.body.classList.contains('slim')){e.preventDefault();reveal()}}
+});
+$('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+if(innerWidth<761)document.body.classList.add('fold');
+function navigate(n){
+ if(!routes.includes(n))n='首页';
+ current=n;location.hash=encodeURIComponent(n);
+ if(!tabs.includes(n))tabs.push(n);
+ const item=$('nav [data-go="'+n+'"]'),parent=item.closest('details');
+ if(parent)parent.open=true;
+ document.querySelectorAll('nav details').forEach(el=>{el.classList.remove('fly');if(document.body.classList.contains('slim'))el.open=el===parent});
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('selected',b===item));
+ item.scrollIntoView({block:'nearest'});
+ $('#crumb').innerHTML=(parent?'首页 / '+esc(parent.querySelector('summary').textContent)+' / ':'')+'<span>'+esc(n)+'</span>';
+ document.title=n+' · 服装 ERP';
+ $('#tabs').innerHTML=tabs.map(t=>'<button data-go="'+t+'" class="'+(n===t?'active':'')+'">'+(n===t?'●  ':'')+t+(t==='首页'?'':'<span data-remove="'+t+'">×</span>')+'</button>').join('');
+ $('#tabs .active').scrollIntoView({block:'nearest',inline:'nearest'});render()
+}
+window.onhashchange=()=>{let n=decodeURIComponent(location.hash.slice(1));if(n!==current)navigate(n)};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(e.target.dataset.remove){let n=e.target.dataset.remove;tabs=tabs.filter(t=>t!==n);delete states[n];navigate(n===current?tabs.at(-1):current)}
+ else if(b.dataset.go){navigate(b.dataset.go);if(innerWidth<761)document.body.classList.add('fold')}
+ else if(b.dataset.path)show(b.textContent,b.dataset.path)
+});
+async function api(method,args={}){
+ const r=await fetch('/api/method/'+method,{method:'POST',headers:{'Content-Type':'application/json','X-Frappe-CSRF-Token':csrf},body:JSON.stringify(args)});
+ if(!r.ok&&method.startsWith('erpnext.garment.')&&r.status!==403){let err=await r.json().catch(()=>({}));throw Error(err.exception?.split(': ').slice(1).join(': ')||'保存失败，请检查单据状态、数量和工价。')}
+ if(!r.ok)throw Error(r.status===403?'没有读取权限，请检查登录状态和角色。':'数据请求失败（'+r.status+'），可在 ERPNext 中查看原始单据。');
+ return (await r.json()).message
+}
+async function list(doctype,fields,filters=[],limit=0){
+ let rows=[],start=0;
+ do{let part=await api('frappe.client.get_list',{doctype,fields:[...new Set(['name',...fields.split(' ').filter(Boolean)])],filters,limit_start:start,limit_page_length:limit||500,order_by:'name asc'});
+ rows.push(...part);start+=part.length;if(limit||part.length<500)break}while(start<10000);
+ if(!limit&&start>=10000)throw Error('记录超过本页上限，请打开 ERPNext 按日期筛选。');
+ return rows
+}
+const action=(label,path)=>'<button class="primary" data-path="'+esc(path)+'">'+esc(label)+'</button>';
+const form=(d,n,label)=>n&&!n.startsWith('new-')&&layouts[d]?recordButton(d,n,label):action(label||n,url(d,n));
+const make=(d,label)=>form(d,'new-'+slug(d),label||'新增');
+const go=n=>'<button data-go="'+n+'">'+n+'</button>';
+// Business detail panels. A stack preserves the originating report, filter and page.
+const detail=$('#record'), content=$('#recordBody'), historyStack=[];
+let ticket=0,dirty=false,changed=false,busy=false;
+const columns=s=>Object.fromEntries(s.split(' ').map(v=>v.split(':')));
+const layouts={};
+function layout(d,title,...sections){layouts[d]={title,sections:sections.map(([label,fields])=>[label,columns(fields)])}}
+layout('Garment Order','生产单',['订单资料','order_title:订单名称 status:订单状态 company:公司 sales_order:销售订单 material_request:采购申请 material_warehouse:备料仓库'],['生产要求','notes:订单备注']);
+layout('Garment Order Style','款式生产详情',['款式资料','garment_order:订单号 item_code:款号 style_master:关联样衣 colour:颜色 size:尺码 quantity:下单数量'],['生产设置','entry_mode:上数方式 operation_template:工序模板 bom_no:物料清单 work_order:生产工单']);
+layout('Garment Operation Template','工序模板',['模板资料','template_name:模板名称']);
+layout('Garment Style Master','样衣详情',['款式资料','main_photo:样衣图片 item_code:款号 style_name:款名 sample_status:样衣状态 category:分类 season:季节 colour:颜色 size_range:尺码 company:公司'],['面辅料与工艺','fabric:主面料 bom_no:物料清单 operation_template:工序模板 tech_pack:工艺文件 sample_notes:打样要求']);
+layout('Garment Sample Loan','借样详情',['借出信息','style:样衣 customer:客户 quantity:借样数量 loan_date:借出日期 due_date:应还日期 returned_on:实际归还日期']);
+layout('Garment Bundle','工票详情',['裁床编菲','order_style:订单款式 bed_number:床号 bundle_number:扎号 colour:颜色 size:尺码 quantity:每扎件数']);
+layout('Garment Piece Entry','上数详情',['员工计件','employee:员工 posting_date:上数日期 garment_order:生产单 order_style:订单款式 bundle:工票 operation_name:工序 quantity:完成数量 piece_rate:工序单价 amount:计件金额']);
+layout('Garment Location','库位详情',['库位坐标','warehouse:仓库 zone:区域 shelf:库位号 tier:层号 slot:列号']);
+layout('Warehouse','仓库详情',['仓库资料','warehouse_name:仓库名称 company:公司 parent_warehouse:上级仓库 warehouse_type:仓库类型 is_group:是否分组 disabled:停用']);
+layout('Bin','库存详情',['库存位置','item_code:物料编码 warehouse:仓库 stock_uom:单位'],['数量与金额','actual_qty:实际库存 projected_qty:预计库存 reserved_qty:预留数量 ordered_qty:采购在途 planned_qty:生产计划 valuation_rate:估值单价 stock_value:库存金额']);
+layout('Quality Inspection','质检详情',['质检记录','inspection_type:检验类型 report_date:报告日期 reference_type:来源类型 reference_name:关联单据 item_code:物料 item_name:品名 sample_size:抽检数 status:质检结果 inspected_by:检验人 verified_by:复核人 remarks:备注']);
+layout('BOM','样衣成本',['样衣用量','item:款号 item_name:款名 quantity:基准数量 uom:单位 company:公司 is_active:有效'],['成本构成','raw_material_cost:材料成本 operating_cost:加工成本 scrap_material_cost:废料抵减 total_cost:总成本 currency:币种']);
+layout('Payment Entry','收支详情',['收付信息','payment_type:收支类型 posting_date:收付日期 mode_of_payment:结算方式 party_type:往来类型 party:往来单位 party_name:名称 company:公司'],['资金明细','paid_from:付款账户 paid_to:收款账户 paid_amount:付款金额 paid_from_account_currency:付款币种 received_amount:收款金额 paid_to_account_currency:收款币种 reference_no:参考单号 reference_date:参考日期 remarks:备注']);
+for(const [type,title] of Object.entries({'Sales Order':'销售订单','Purchase Order':'采购订单','Quotation':'报价详情','Purchase Invoice':'应付账单','Sales Invoice':'应收账单','Material Request':'采购申请'})){
+ const invoice=type.endsWith('Invoice');
+ layout(type,title,['单据信息',(type==='Quotation'?'party_name:报价对象 valid_till:有效期 ':type==='Material Request'?'material_request_type:申请类型 ':type.startsWith('Purchase')?'supplier:供应商 ':'customer:客户 ')+(invoice?'posting_date:记账日期 due_date:到期日期 ':'transaction_date:下单日期 ')+(type==='Sales Order'?'delivery_date:预计交货 po_no:客户单号 per_delivered:交付百分比 ':type==='Purchase Order'?'schedule_date:预计到货 per_received:收货百分比 ':'')+'company:公司 status:状态'],['数量与结算','total_qty:合计数量 currency:币种 net_total:未税金额 total_taxes_and_charges:税费 grand_total:含税金额'+(invoice?' outstanding_amount:未结金额':'')])}
+layout('Item','物料档案',['物料信息','image:图片 item_code:编号 item_name:名称 item_group:物料分类 stock_uom:库存单位 standard_rate:标准价 disabled:停用'],['采购与销售','is_stock_item:库存物料 is_purchase_item:可采购 is_sales_item:可销售 description:物料说明']);
+layout('Supplier','供应商详情',['单位档案','supplier_name:名称 supplier_group:分类 supplier_type:类型 country:国家 disabled:停用 default_currency:结算币种'],['联系信息','supplier_primary_contact:主要联系人 mobile_no:手机 email_id:邮箱 primary_address:地址']);
+layout('Customer','客户详情',['客户档案','customer_name:客户名称 customer_group:分类 customer_type:类型 territory:地区 default_currency:结算币种 disabled:停用'],['联系信息','customer_primary_contact:主要联系人 mobile_no:手机 email_id:邮箱 primary_address:地址']);
+layout('Employee','员工档案',['任职信息','image:照片 employee_name:员工姓名 company:公司 department:部门 designation:职位 date_of_joining:入职日期 status:在职状态 reports_to:直属上级'],['联系方式','user_id:关联账号 cell_number:手机 company_email:工作邮箱']);
+layout('Role','角色详情',['角色设置','role_name:角色名称 desk_access:桌面权限 disabled:停用 two_factor_auth:双因素认证']);
+layout('Print Format','打印模板',['模板信息','doc_type:单据类型 standard:标准模板 print_format_type:格式类型 disabled:停用 default_print_language:打印语言 font:字体 font_size:字号']);
+layout('Company','公司设置',['基本资料','company_name:公司名称 abbr:简称 country:国家 default_currency:本位币 tax_id:税号'],['默认账户','default_bank_account:银行账户 default_cash_account:现金账户 default_receivable_account:应收账户 default_payable_account:应付账户']);
+layout('Work Order','生产工单',['工单进度','production_item:款号 bom_no:物料清单 status:状态 qty:计划生产 produced_qty:已生产 planned_start_date:计划开始 planned_end_date:计划结束'],['仓库','source_warehouse:原料仓 wip_warehouse:在制品仓 fg_warehouse:成品仓']);
+layout('ToDo','任务详情',['任务资料','description:内容 status:状态 allocated_to:负责人 date:日期']);
+layout('Notification Log','消息通知',['通知内容','subject:主题 creation:时间 email_content:正文']);
+const refs={garment_order:'Garment Order',order_style:'Garment Order Style',style:'Garment Style Master',style_master:'Garment Style Master',bundle:'Garment Bundle',operation_template:'Garment Operation Template',item_code:'Item',item:'Item',bom_no:'BOM',warehouse:'Warehouse',employee:'Employee',sales_order:'Sales Order',work_order:'Work Order',material_request:'Material Request',customer:'Customer',supplier:'Supplier'};
+const recordButton=(type,name,label)=>'<button class="recordLink" data-record="'+esc(type)+'" data-name="'+esc(name)+'">'+esc(label||name)+'</button>';
+function tableOf(rows,cols,kind){
+ if(!rows?.length)return '<div class="empty">暂无记录</div>';
+ return '<div class="scroll"><table><thead><tr>'+Object.values(cols).map(l=>'<th>'+esc(l)+'</th>').join('')+(kind?'<th>操作</th>':'')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+Object.keys(cols).map(k=>'<td>'+cell(k,row[k])+'</td>').join('')+(kind?'<td>'+recordButton(kind,row.name,'查看详情')+'</td>':'')+'</tr>').join('')+'</tbody></table></div>'
+}
+const section=(title,body)=>'<section class="recordSection"><h3>'+esc(title)+'</h3>'+body+'</section>';
+const facts=pairs=>'<div class="facts">'+pairs.map(([label,value])=>'<div><span>'+esc(label)+'</span><b>'+value+'</b></div>').join('')+'</div>';
+const valueHTML=(k,v)=>{
+ if(v==null||v==='')return '—';
+ if(refs[k])return recordButton(refs[k],v);
+ if(['image','main_photo'].includes(k))return cell(k,v);
+ if(k==='tech_pack'&&/^\/(private\/)?files\//.test(v))return '<a target="_blank" rel="noopener" href="'+esc(v)+'">查看工艺文件</a>';
+ if(['disabled','is_group','is_active','is_sales_item','is_purchase_item','is_stock_item','desk_access','two_factor_auth'].includes(k))return v?'是':'否';
+ return esc(String(v).replace(/<[^>]*>/g,' '))
+};
+const getDoc=(doctype,name)=>api('frappe.client.get',{doctype,name});
+const errMsg=err=>'<p class="error">'+esc(err.message)+'</p>';
+const detailList=(d,fields,filters)=>list(d,fields,filters);
+const related=(d,fields,filters)=>detailList(d,Object.keys(fields).join(' '),filters).then(rows=>tableOf(rows,fields,d));
+function canLeave(){return !busy&&(!dirty||confirm('放弃未保存的修改？'))}
+function exitRecord(){
+ if(!canLeave())return;
+ ticket++;dirty=false;historyStack.pop();
+ if(historyStack.length)loadRecord();else{detail.close();if(changed)render();changed=false}
+}
+detail.oncancel=e=>{e.preventDefault();exitRecord()};
+$('#recordBack').onclick=exitRecord;
+function openRecord(node){
+ if(!canLeave())return;
+ historyStack.push(node);dirty=false;
+ if(!detail.open)detail.showModal();loadRecord()
+}
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-record]');
+ if(el)openRecord({type:el.dataset.record,name:el.dataset.name})
+});
+async function loadRecord(){
+ const id=++ticket, node=historyStack.at(-1),{type:d,name}=node;
+ dirty=false;detail.scrollTop=0;
+ $('#recordBack').textContent=historyStack.length>1?'‹ 返回上一级':'‹ 返回列表';
+ $('#recordTitle').textContent=node.title||layouts[d]?.title||current;
+ $('#advanced').hidden=!name;$('#advanced').href=name?url(d,name):'';
+ content.innerHTML='<p class="empty">正在读取明细…</p>';
+ if(node.rows){content.innerHTML=section(node.title+' · '+node.rows.length+' 条',tableOf(node.rows,node.columns,d));return}
+ try{
+  const [doc,editKeys]=await Promise.all([getDoc(d,name),api('erpnext.garment.details.editable',{doctype:d,name}).catch(()=>[])]);
+  if(id!==ticket)return;
+  const layout=layouts[d];let editing=false;
+  function paint(){
+   const opts={entry_mode:['订单扫码','工票扫码'],sample_status:['设计中','打样中','待确认','可生产','停用']};
+   function field(k,v){
+    if(!editing||!editKeys.includes(k))return valueHTML(k,v);
+    if(opts[k])return '<select data-field="'+k+'">'+opts[k].map(x=>'<option '+(x===v?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>';
+    if(['description','notes','remarks','sample_notes'].includes(k))return '<textarea data-field="'+k+'">'+esc(v)+'</textarea>';
+    return '<input data-field="'+k+'" type="'+(['due_date','returned_on'].includes(k)?'date':k==='quantity'?'number':'text')+'" value="'+esc(v)+'">'
+   }
+   let tools=editKeys.length?(editing?'<button id="cancelEdit">取消编辑</button><button class="primary" id="saveEdit">保存修改</button>':'<button class="primary" id="editRecord">'+(editKeys.includes('operations')?'编辑工序':'编辑资料')+'</button>'):'';
+   if(!editing&&['Garment Order','Garment Bundle'].includes(d))tools+='<button data-qr="'+esc(name)+'" data-type="'+esc(d)+'">打印二维码</button>';
+   content.innerHTML='<div class="bar recordTools"><strong>'+esc(name)+'</strong><small>'+esc(doc.modified?.slice(0,16))+' 更新</small><span class="push"></span>'+tools+'</div><div id="recordNotice" role="alert"></div>'+layout.sections.map(([label,fields])=>section(label,facts(Object.entries(fields).map(([k,l])=>[l,field(k,doc[k])])))).join('')+'<div id="children"></div><div id="linked"></div>';
+   const children=$('#children');
+   if(doc.operations&&['Garment Operation Template','Garment Order Style'].includes(d)){
+    if(editing&&editKeys.includes('operations')){
+     children.innerHTML=section('工序与计件单价','<div class="bar"><button id="addOperation">＋ 增加工序</button><select id="loadOps"><option value="">从模板导入</option></select></div><div id="operationRows"></div>');
+     const holder=$('#operationRows'),select=$('#loadOps');
+     const append=op=>{let row=document.createElement('div');row.className='bar editOp';row.innerHTML='<input aria-label="工序名称" placeholder="工序名称" value="'+esc(op.operation_name)+'"><input type="number" step="0.0001" min="0" aria-label="单价" placeholder="单价（元）" value="'+esc(op.piece_rate)+'"><button>删除</button>';row.querySelector('button').onclick=()=>{dirty=true;row.remove()};holder.append(row)};
+     doc.operations.forEach(append);$('#addOperation').onclick=()=>{dirty=true;append({})};
+     list('Garment Operation Template','template_name').then(rows=>rows.forEach(r=>select.add(new Option(r.template_name,r.name)))).catch(()=>select.disabled=true);
+     select.onchange=async()=>{if(!select.value||!confirm('用选中模板替换当前工序？保存修改后生效。'))return;
+      try{const t=await getDoc('Garment Operation Template',select.value);holder.innerHTML='';t.operations.forEach(append);dirty=true;const link=content.querySelector('[data-field="operation_template"]');if(link)link.value=t.name}catch(err){$('#recordNotice').innerHTML=errMsg(err)}}
+    }else children.innerHTML=section('工序明细 · 单件合计 ¥'+total(doc.operations,'piece_rate'),tableOf(doc.operations,{idx:'序号',operation_name:'工序名称',piece_rate:'单价（元）'}))
+   }
+   for(let [k,label,cols] of [['items','商品与物料','item_code:编号 item_name:名称 qty:数量 uom:单位 rate:单价 amount:金额'],['references','核销明细','reference_doctype:类型 reference_name:单号 total_amount:金额 outstanding_amount:未结 allocated_amount:本次核销'],['readings','检验项目','specification:检验项 value:标准 reading_1:实测值 status:结果'],['taxes','税费明细','description:说明 rate:税率 tax_amount:金额'],['payment_schedule','付款计划','due_date:到期日期 payment_amount:应付金额 outstanding:未结金额']]){
+    if(doc[k]?.length)children.insertAdjacentHTML('beforeend',section(label,tableOf(doc[k],columns(cols))))
+   }
+   content.oninput=()=>{if(editing)dirty=true};
+   if($('#editRecord'))$('#editRecord').onclick=()=>{editing=true;paint()};
+   if($('#cancelEdit'))$('#cancelEdit').onclick=()=>{if(canLeave()){dirty=false;editing=false;paint()}};
+   if($('#saveEdit'))$('#saveEdit').onclick=async()=>{
+    let changes={};
+    content.querySelectorAll('[data-field]').forEach(el=>{let k=el.dataset.field;if(el.value!==String(doc[k]??''))changes[k]=el.value});
+    if($('#operationRows')){
+     changes.operations=[...content.querySelectorAll('.editOp')].map(row=>{const [a,b]=row.querySelectorAll('input');return {operation_name:a.value.trim(),piece_rate:b.value}});
+     if(!changes.operations.length||changes.operations.some(x=>!x.operation_name||!x.piece_rate||Number(x.piece_rate)<0)){ $('#recordNotice').textContent='请完整填写工序名称和非负单价';return}
+    }
+    if(!Object.keys(changes).length){dirty=false;editing=false;paint();return}
+    await mutate('erpnext.garment.details.update',{doctype:d,name,modified:doc.modified,changes})
+   };
+   if(!editing)renderLinked(d,doc,$('#linked'),id);
+  }
+  paint()
+ }catch(e){if(id===ticket)content.innerHTML=errMsg(e)}
+}
+async function mutate(method,args){
+ if(busy)return;
+ busy=true;content.inert=true;
+ try{await api(method,args);changed=true;dirty=false;await loadRecord()}
+ catch(e){$('#recordNotice').innerHTML=errMsg(e);detail.scrollTop=0}
+ finally{busy=false;content.inert=false}
+}
+async function renderLinked(d,doc,target,id){
+ const name=doc.name;
+ const add=(title,fn)=>{
+  let box=document.createElement('section');box.className='recordSection';box.innerHTML='<h3>'+esc(title)+'</h3><div>正在读取…</div>';target.append(box);
+  const area=box.lastElementChild;
+  Promise.resolve().then(fn).then(html=>{if(id===ticket&&target.isConnected)area.innerHTML=html}).catch(e=>area.innerHTML=errMsg(e))
+ };
+ const matches=(key,v)=>[[key,'=',v]];
+ const pieces=columns('posting_date:日期 employee:员工 operation_name:工序 quantity:数量 piece_rate:单价 amount:计件金额');
+ const bundles=columns('bed_number:床号 bundle_number:扎号 colour:颜色 size:尺码 quantity:件数');
+ const styles=columns('item_code:款号 colour:颜色 size:尺码 quantity:件数 entry_mode:上数方式 operation_template:工序模板');
+ if(d==='Garment Order'||d==='Garment Order Style'){
+  const order=d==='Garment Order'?name:doc.garment_order;
+  if(d==='Garment Order'){
+   add('客户与交期',async()=>{let so=await getDoc('Sales Order',doc.sales_order);return facts([['客户',valueHTML('customer',so.customer)],['客户单号',esc(so.po_no||'—')],['下单日期',esc(so.transaction_date)],['预计出货',esc(so.delivery_date)]])});
+   add('款式与颜色尺码',()=>related('Garment Order Style',styles,matches('garment_order',name)));
+   add('订单图片',async()=>{const files=await list('File','file_url file_name',[['attached_to_doctype','=','Garment Order'],['attached_to_name','=',name]]);return files.filter(f=>/\.(png|jpe?g|webp)$/i.test(f.file_url)&&/^\/(private\/)?files\//.test(f.file_url)).map(f=>'<a target="_blank" rel="noopener" href="'+esc(f.file_url)+'">'+cell('photo',f.file_url)+'</a>').join('')||'暂无图片'});
+   if(doc.status!=='已完成')add('生产操作',async()=>'<button data-flow="'+(doc.status==='待投产'?'release_order':'complete_order')+'">'+(doc.status==='待投产'?'确认投产':'确认完工')+'</button>')
+  }
+  add('工序进度与计件成本',async()=>{
+   let progress=await api('erpnext.garment.workflow.order_progress',{order_name:order});
+   let rows=progress.styles.filter(s=>d==='Garment Order'||s.name===name).flatMap(s=>s.operations.map(o=>({...o,item:s.item,colour:s.colour,size:s.size})));
+   return tableOf(rows,columns('item:款号 colour:颜色 size:尺码 name:工序 quantity:计划 done:完成 remaining:剩余 rate:单价 earned:计件金额'))
+  });
+  if(d==='Garment Order Style'){
+   add('裁床与工票',async()=>{
+    let rows=await list('Garment Bundle',Object.keys(bundles).join(' '),matches('order_style',name));
+    let o=await getDoc('Garment Order',order),remaining=doc.quantity-total(rows,'quantity');
+    let body='<p>已打菲 '+total(rows,'quantity')+' 件　剩余 '+remaining+' 件</p>';
+    if(doc.entry_mode!=='工票扫码')body='<p>本款使用订单扫码，无需打菲。</p>';
+    else if(o.status==='进行中'&&remaining>0)body+='<form id="cutForm" class="bar"><input name="bed" placeholder="床号" required><label>本次件数 <input name="qty" type="number" required min="1" max="'+remaining+'" value="'+remaining+'"></label><label>每扎件数 <input name="batch" type="number" required min="1" value="'+Math.min(10,remaining)+'"></label><button class="primary">裁床编菲</button></form>';
+    return body+tableOf(rows,bundles,'Garment Bundle')
+   })
+  }
+ }
+ if(['Garment Order','Garment Order Style','Garment Bundle','Employee'].includes(d)){
+  let k={'Garment Order':'garment_order','Garment Order Style':'order_style','Garment Bundle':'bundle',Employee:'employee'}[d];
+  add('上数记录',()=>related('Garment Piece Entry',pieces,matches(k,name)))
+ }
+ if(d==='Garment Style Master'){
+  add('借样记录',()=>related('Garment Sample Loan',columns('customer:客户 quantity:数量 loan_date:借出日期 due_date:应还日期 returned_on:归还日期'),matches('style',name)));
+  add('关联生产',()=>related('Garment Order Style',styles,matches('style_master',name)))
+ }
+ if(d==='Garment Operation Template')add('使用本模板的款式',()=>related('Garment Order Style',styles,matches('operation_template',name)));
+ if(d==='Bin')add('库存流水',async()=>tableOf(await list('Stock Ledger Entry','posting_date voucher_type voucher_no actual_qty qty_after_transaction',[['warehouse','=',doc.warehouse],['item_code','=',doc.item_code],['is_cancelled','=',0]]),columns('posting_date:过账日期 voucher_type:业务类型 voucher_no:凭证号 actual_qty:数量变动 qty_after_transaction:结余')));
+ if(d==='Item'||d==='Warehouse')add('即时库存',()=>related('Bin',columns('item_code:物料 warehouse:仓库 actual_qty:现存量 reserved_qty:预留量 projected_qty:预计库存'),matches(d==='Item'?'item_code':'warehouse',name)));
+ if(d==='Customer'||d==='Supplier'){
+  let customer=d==='Customer',key=customer?'customer':'supplier';
+  add('往来订单',()=>related(customer?'Sales Order':'Purchase Order',columns('name:订单号 transaction_date:下单日期 total_qty:数量 grand_total:金额 currency:币种 status:状态'),matches(key,name)));
+  add('往来账单',()=>related(customer?'Sales Invoice':'Purchase Invoice',columns('name:发票号 posting_date:记账日期 grand_total:金额 outstanding_amount:未结 currency:币种 status:状态'),matches(key,name)))
+ }
+ if(d==='Role')add('角色权限',async()=>action('打开权限分配','/app/permission-manager'));
+ if(d==='Company')add('业务设置',async()=>form('System Settings','','全局设置')+' '+form('Workflow','','审核设置')+' '+form('Manufacturing Settings','','生产设置'));
+ target.onclick=e=>{
+  const f=e.target.dataset.flow;
+  if(f&&confirm('确认对 '+name+' 执行“'+e.target.textContent+'”？'))mutate('erpnext.garment.workflow.'+f,{order_name:name})
+ };
+ target.onsubmit=e=>{
+  e.preventDefault();let values=new FormData(e.target);
+  if(!values.get('bed').trim()||!confirm('确认生成 '+Math.ceil(+values.get('qty')/+values.get('batch'))+' 张工票？'))return;
+  mutate('erpnext.garment.api.generate_bundles',{style_id:name,bed_number:values.get('bed').trim(),colour:doc.colour||'',size:doc.size||'',quantity:+values.get('qty'),bundle_size:+values.get('batch')})
+ }
+}
+
+const specs={},spec=(names,d,cols,add,extra='')=>names.split(' ').forEach(n=>specs[n]={d,cols:Object.fromEntries(cols.split(' ').map(p=>p.split(':'))),add,extra});
+spec('样衣管理 样板分析','Garment Style Master','main_photo:图片 item_code:款号 style_name:款名 colour:颜色 size_range:尺码 category:分类 season:季节 sample_status:状态 fabric:主面料 bom_no:BOM','新增样衣',make('Data Import','导入')+form('Customize Form','','自定义字段设置'));
+spec('样衣成本','BOM','item:款号 name:物料清单 quantity:数量 raw_material_cost:材料成本 operating_cost:加工成本 total_cost:总成本 currency:币种 unit_cost:单件成本','新增成本清单');
+spec('借样管理','Garment Sample Loan','style:样衣 customer:客户 quantity:数量 loan_date:借出日期 due_date:应还日期 returned_on:归还日期 state:状态','新增借样');
+spec('报价管理','Quotation','name:报价单号 party_name:客户 owner:报价人 transaction_date:报价日期 valid_till:有效期 grand_total:报价金额 currency:币种 status:状态','新增报价单');
+spec('生产单','Garment Order Style','photo:图片 garment_order:订单号 item_code:款号 title:款名 sales:销售单 customer:客户 colour:颜色 size:尺码 quantity:数量 state:订单状态 date:下单时间 entry_mode:上数方式 work_order:工单',null,'<button class="primary" id="createPlan">新建生产单</button>'+make('Sales Order','新建销售单')+form('Sales Order','','销售订单'));
+spec('裁床管理 打印中心','Garment Bundle','order_style:订单款式 bed_number:床号 bundle_number:扎号 colour:颜色 size:尺码 quantity:扎数',null,go('款式工价')+form('Print Format','','打印格式'));
+spec('生产进度 生产大屏','Garment Order Style','garment_order:订单号 item_code:款号 colour:颜色 size:尺码 quantity:订单件数 cut:裁货数 done:上数工次 cost:计件金额 progress:工序进度',null,go('裁床管理')+go('工资结算'));
+spec('生产质检','Quality Inspection','name:质检单 inspection_type:检验类型 item_code:款号 reference_name:关联单据 sample_size:抽检量 inspected_by:质检员 status:结果','新增质检');
+spec('工序模版','Garment Operation Template','template_name:模版名称 modified:更新时间','新增模版');
+spec('款式工价','Garment Order Style','item_code:款号 garment_order:订单号 colour:颜色 size:尺码 operation_template:工序模版 entry_mode:上数方式 rate:工序总价','新增款式',go('工序模版'));
+spec('库位管理','Garment Location','warehouse:仓库 zone:区域 shelf:库位号 tier:层号 slot:列号','新增库位','<button id="locationBatch" class="primary">批量生成库位</button>');
+spec('成品库存 物料库存 胚衫库存','Bin','item_code:物料编码 warehouse:仓库 actual_qty:实际库存 reserved_qty:预留数量 ordered_qty:在途数量 projected_qty:预计库存 stock_uom:单位',null,make('Stock Entry','新增出入库')+form('Stock Entry','','出入库记录')+make('Stock Reconciliation','库存盘点'));
+spec('收支管理','Payment Entry','name:单号 payment_type:收支类型 party:往来单位 posting_date:收付款日期 paid_amount:付款金额 received_amount:收款金额 paid_from:付款账户 paid_to:收款账户 docstatus:单据状态','新增收支');
+for(const [n,d,k] of [['应付账单','Purchase Invoice','supplier'],['应收账单','Sales Invoice','customer']])spec(n,d,'name:账单号 '+k+':往来单位 posting_date:记账日期 due_date:到期日期 grand_total:账单金额 outstanding_amount:未结算 currency:币种 status:状态','新增账单',go('收支管理'));
+spec('工资结算 生产统计','Garment Piece Entry','employee:员工 posting_date:上数日期 garment_order:订单号 order_style:款式 bundle:工票 operation_name:工序 quantity:数量 piece_rate:工价 amount:金额');
+spec('物料档案','Item','image:图片 item_code:编号 item_name:物料名称 item_group:分类 stock_uom:单位 standard_rate:标准价','新增物料');
+spec('工厂管理 工艺厂管理 供应商管理 成品供应商','Supplier','supplier_name:名称 name:编号 supplier_group:分类 supplier_type:类型 country:国家 mobile_no:联系电话 email_id:邮箱','新增供应商');
+spec('客户管理','Customer','customer_name:客户名称 name:编号 customer_group:分类 customer_type:类型 territory:地区 mobile_no:联系电话 email_id:邮箱','新增客户');
+spec('员工管理','Employee','employee_name:员工姓名 name:员工编号 department:部门 designation:职位 date_of_joining:入职时间 status:状态','新增员工',make('Designation','新增职位'));
+spec('权限管理','Role','name:角色 disabled:禁用 desk_access:桌面访问','新增角色',action('权限分配','/app/permission-manager')+form('User','','分配角色'));
+spec('系统设置','Company','name:公司 abbr:简称 country:国家 default_currency:本位币',null,form('System Settings','','全局设置')+form('Workflow','','审核设置')+form('Document Naming Settings','','单号生成规则设置')+form('Manufacturing Settings','','生产设置'));
+spec('经营分析 客户分析 大货分析 旧待交货看板','Sales Order','name:订单号 customer:客户 transaction_date:下单时间 delivery_date:交期 total_qty:件数 base_grand_total:订单金额 per_delivered:交付百分比 status:状态 company:公司');
+spec('合作工厂分析','Purchase Order','supplier:工厂 transaction_date:采购日期 total_qty:采购数量 base_grand_total:采购额 per_received:收货百分比 company:公司');
+spec('爆款排行','Garment Order Style','item_code:款号 garment_order:订单号 quantity:下单件数');
+const sides={'库位管理':['Warehouse','warehouse','仓库'],'物料档案':['Item Group','item_group','分类'],'员工管理':['Department','department','部门'],'客户管理':['Customer Group','customer_group','分类']};
+for(let k in specs)if(specs[k].d==='Supplier')sides[k]=['Supplier Group','supplier_group','分类'];
+const variants={'工资结算':['工资发放','上数记录','发放记录'],'生产统计':['工序汇总','上数记录'],'员工管理':['员工列表','离职员工'],'成品库存':['成品库存列表','次品库存列表','报废库存列表'],'打印中心':['裁床打印中心','订单二维码','打印格式'],'生产进度':['订单进度','上数记录'],'大货分析':['超期订单','全部订单'],'裁床管理':['裁床编菲','工票列表'],'经营分析':['按月统计','订单明细']};
+const computed='photo title sales customer_override state date unit_cost cut done cost progress rate'.split(' ');
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+const total=(rs,k)=>Math.round(rs.reduce((s,r)=>s+(Number(r[k])||0),0)*10000)/10000;
+function grouped(rows,keys,sums){
+ const m=new Map();
+ for(let r of rows){let id=JSON.stringify(keys.map(k=>r[k]));if(!m.has(id))m.set(id,[]);m.get(id).push(r)}
+ return [...m.values()].map(g=>Object.fromEntries([...keys.map(k=>[k,g[0][k]]),['_members',g],['count',g.length],...sums.map(k=>[k,total(g,k)])]))
+}
+const index=rows=>Object.fromEntries(rows.map(r=>[r.name,r]));
+async function dataset(n,s){
+ let cfg={...specs[n]},v=s.variant||0,filters=[],summary=false;
+ const special=await extendedData(n,s);if(special)return special;
+ if(n==='生产进度'&&v===1)cfg={...specs.生产统计};
+ if(n==='裁床管理'&&!v)cfg={d:'Garment Order Style',cols:{garment_order:'订单号',item_code:'款号',colour:'颜色',size:'尺码',quantity:'订单数量',entry_mode:'上数方式'},extra:go('生产单')};
+ if(n==='打印中心'&&v===1)cfg={d:'Garment Order',cols:{name:'订单号',order_title:'订单标题',status:'状态'}};
+ if(n==='打印中心'&&v===2)cfg={d:'Print Format',cols:{name:'格式名称',doc_type:'单据类型',disabled:'停用'},add:'新增格式'};
+ let {d,cols,add,extra}=cfg;
+ if(d==='Employee')filters=[['status',v?'=':'!=','Left']];
+ if(d==='Supplier'&&n!=='供应商管理')filters=[['supplier_group','like','%'+({'工厂管理':'工厂','工艺厂管理':'工艺','成品供应商':'成品'}[n])+'%']];
+ if(d==='Bin')filters=[['actual_qty','!=',0]];
+ if(['Purchase Order','Sales Order'].includes(d))filters=[['docstatus','=',1]];
+ if(n==='旧待交货看板'||(n==='大货分析'&&!v))filters.push(['per_delivered','<',100],['status','not in',['Closed','Completed','Cancelled']]);
+ if(n==='大货分析'&&!v)filters.push(['delivery_date','<',today()]);
+ if(archiveNames.includes(n)&&d!=='Employee'){
+  cols={...cols,disabled:'停用'};if(v<2)filters.push(['disabled','=',v])
+ }
+ if(n==='生产质检'){
+  cols={...cols,report_date:'检验日期',docstatus:'单据状态',remarks:'备注'};
+  filters.push(v?['docstatus','=',v===3?0:1]:['docstatus','<',2]);
+  if(v===1||v===2)filters.push(['status','=',v===1?'Accepted':'Rejected']);
+  extra=form('Quality Inspection Template','','检验模板')+go('生产进度')
+ }
+ if(n==='旧待交货看板'&&v===1)filters.push(['delivery_date','<',today()]);
+ if(n==='旧待交货看板'&&v===2){let start=Date.parse(today());filters.push(['delivery_date','between',[today(),new Date(start+6*86400000).toISOString().slice(0,10)]])}
+ if(n==='样板分析')cols={...cols,designer:'设计师',creation:'创建时间'};
+ if(n==='爆款排行')cols={...cols,colour:'颜色',size:'尺码',creation:'创建时间'};
+ const dateKey=datedViews[n];if(dateKey&&s.from)filters.push([dateKey,'>=',s.from]);if(dateKey&&s.to)filters.push([dateKey,'<=',s.to+(dateKey==='creation'?' 23:59:59.999999':'')]);
+ let fields=Object.keys(cols).filter(k=>!computed.includes(k)&&!(n==='生产单'&&k==='customer'));
+ let rows=await list(d,fields.join(' '),filters);
+ if(d==='Bin'){
+  const items=index(await list('Item','item_group is_purchase_item is_sales_item'));
+  rows=rows.filter(r=>{const it=items[r.item_code];if(!it)return false;
+   if(n==='胚衫库存')return /[胚坯]衫/.test(it.item_group);
+   if(n==='物料库存')return /物料|面料|辅料|原料|Raw Material/i.test(it.item_group)||(!it.is_sales_item&&it.is_purchase_item);
+   return (it.is_sales_item||/成品|Finished/i.test(it.item_group))&&!/[胚坯]衫/.test(it.item_group)&&(v===1?/次品/.test(r.warehouse):v===2?/报废|Scrap/i.test(r.warehouse):!/次品|报废|Scrap/i.test(r.warehouse))})
+ }
+ if(n==='生产单'){
+  const [orders,styles,sales]=await Promise.all([list('Garment Order','order_title sales_order status'),list('Garment Style Master','main_photo style_name item_code'),list('Sales Order','customer transaction_date')]);
+  const a=index(orders),b=Object.fromEntries(styles.map(r=>[r.item_code,r])),c=index(sales);
+  rows=rows.map(r=>{let o=a[r.garment_order]||{},m=b[r.item_code]||{},so=c[o.sales_order]||{};return {...r,title:m.style_name||o.order_title,photo:m.main_photo,sales:o.sales_order,state:o.status,customer:so.customer,date:so.transaction_date}})
+ }
+ if(n==='借样管理')rows.forEach(r=>r.state=r.returned_on?'已归还':r.due_date<today()?'逾期':'借出中');
+ if(n==='样衣成本')rows.forEach(r=>r.unit_cost=r.quantity?(r.total_cost/r.quantity).toFixed(3):'');
+ if(n==='款式工价'||n==='生产大屏'||(n==='生产进度'&&!v)){
+  const data=await api('erpnext.garment.locations.style_metrics',{include_progress:n!=='款式工价'?1:0});
+  rows.forEach(r=>Object.assign(r,data[r.name]||{}))
+ }
+ function group(keys,sums,labels){summary=cols;rows=grouped(rows,keys,sums);cols=labels}
+ if(n==='生产统计'&&!v)group(['garment_order','operation_name'],['quantity','amount'],{garment_order:'订单号',operation_name:'工序',count:'记录数',quantity:'完成工次',amount:'计件金额'});
+ if(n==='经营分析'&&!v){rows.forEach(r=>r.month=r.transaction_date.slice(0,7));group(['company','month'],['total_qty','base_grand_total'],{company:'公司',month:'月份',count:'订单数',total_qty:'接单件数',base_grand_total:'订单金额（本位币）'})}
+ if(!v&&(n==='客户分析'||n==='合作工厂分析')){let k=n==='客户分析'?'customer':'supplier';group(['company',k],['total_qty','base_grand_total'],{company:'公司',[k]:n==='客户分析'?'客户':'供应商',count:'下单次数',total_qty:'总件数',base_grand_total:'合计金额（本位币）'})}
+ if(n==='爆款排行'&&v!==3){let key=['','colour','size'][v];group(key?['item_code',key]:['item_code'],['quantity'],{item_code:'款号',...(key?{[key]:key==='colour'?'颜色':'尺码'}:{}),count:'款式行数',quantity:'下单件数'});rows.sort((a,b)=>b.quantity-a.quantity)}
+ if(n==='样板分析'&&v!==3){let k=['category','designer','season'][v];group(['sample_status',k],[],{sample_status:'样衣状态',[k]:['分类','设计师','季节'][v],count:'样衣数'})}
+ if(n==='生产统计'&&v>1){let k=['','','employee','posting_date','garment_order'][v];group([k],['quantity','amount'],{[k]:cols[k],count:'记录数',quantity:'完成工次',amount:'计件金额'})}
+ if(['大货分析','旧待交货看板'].includes(n)){
+  cols={...cols,delay:'距交期（天）',deliveryState:'交付状态'};
+  rows.forEach(r=>{r.delay=r.delivery_date?Math.round((Date.parse(r.delivery_date)-Date.parse(today()))/86400000):null;r.deliveryState=r.per_delivered>=100?'已交付':r.status==='Closed'?'已关闭':r.delay===null?'未定交期':r.delay<0?'已逾期':r.delay===0?'今日到期':'待交付'});
+  rows.sort((a,b)=>a.delay-b.delay)
+ }
+ return {rows,cols,d,add,extra,summary}
+}
+async function home(id){
+ const shortcuts=['样衣管理','生产单','裁床管理','生产进度','款式工价','工资结算','成品库存','库位管理'];
+ page.innerHTML='<section class="panel"><h3>我的待办事项</h3><div class="grid" id="todo"></div></section><section class="panel"><h3>我的快捷入口</h3><div class="bar">'+shortcuts.map(go).join('')+form('Material Request','','采购申请')+form('Purchase Order','','采购订单')+form('Subcontracting Order','','委外加工')+form('Delivery Note','','发货单')+'</div></section><section class="panel"><h3>消息通知</h3><div id="news"></div></section>';
+ await Promise.all([['待投产','生产单','Garment Order','status','待投产'],['进行中','生产进度','Garment Order','status','进行中'],['待确认样衣','样衣管理','Garment Style Master','sample_status','待确认'],['我的任务','', 'ToDo','status','Open']].map(async([label,n,d,k,v])=>{
+  let el=document.createElement('button');el.className='tile';if(n)el.dataset.go=n;else el.dataset.path=url(d);el.textContent=label;$('#todo').append(el);
+  try{let rows=await list(d,'name',[[k,'=',v],...(!n?[['allocated_to','=', $('.account').textContent]]:[])]);el.innerHTML+='<strong>'+rows.length+'</strong>'}catch{el.innerHTML+='<small> 暂不可用</small>'}
+ }));
+ if(id!==version)return;
+ try{let msgs=await api('frappe.client.get_list',{doctype:'Notification Log',fields:['subject','creation'],filters:{for_user:$('.account').textContent},limit_page_length:10,order_by:'creation desc'});if(id===version)$('#news').innerHTML=msgs.map(m=>'<p>'+esc(m.subject)+' · '+esc(m.creation.slice(0,16))+'</p>').join('')||'暂无消息'}catch{if(id===version)$('#news').textContent='当前账号无法读取通知'}
+}
+function exportRows(rows,cols){
+ const quote=x=>{let t=String(x??'');return '"'+(/^[=+@\t\r-]/.test(t)?"'":"")+t.replaceAll('"','""')+'"'};
+ const csv=[Object.values(cols),...rows.map(r=>Object.keys(cols).map(k=>r[k]))].map(a=>a.map(quote).join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download=current+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+function cell(k,v){
+ if(['enabled','disabled','is_group','must_be_whole_number'].includes(k))return +v?'是':'否';
+ if(['image','main_photo','photo'].includes(k))return /^\/(private\/)?files\//.test(v)?'<img alt="款图" loading="lazy" src="'+esc(v)+'">':'—';
+ if(k==='progress')return '<progress max="100" value="'+Number(v)+'"></progress> '+esc(v)+'%';
+ if(k==='docstatus')return ['草稿','已提交','已取消'][v];
+ return esc(v??'—')
+}
+function draw(n,s,data,left){
+ let {rows,cols,d,add,extra,summary}=data,vs=variants[n],side=sides[n],keys=Object.keys(cols);
+ const fields=keys.filter(k=>!['image','photo','main_photo','progress','cost','unit_cost'].includes(k));
+ let group=side?'<div class="panel side">'+make(side[0],'新增'+side[2])+'<input id="find" placeholder="搜索'+side[2]+'"><div id="choices"></div></div>':'';
+ let sub=vs?'<div class="sub">'+vs.map((v,i)=>'<button data-v="'+i+'" class="'+(i===(s.variant||0)?'on':'')+'">'+v+'</button>').join('')+'</div>':'';
+ let filter=fields.slice(0,s.more?fields.length:5).map(k=>'<label>'+cols[k]+'<input data-key="'+k+'" placeholder="搜索'+cols[k]+'" value="'+esc(s.q[k])+'"></label>').join('');
+ filter=reportTools(n,s,summary)+filter;
+ if(n==='工资结算')filter='<label>上数月份<input type="month" id="month" value="'+esc(s.month)+'"></label>'+filter;
+ let notes={'工资结算':'按上数月份核对。仅扣除已关联且仍有效的员工付款单，核销不触发实际付款。','工厂管理':'按供应商组名称包含“工厂”筛选。','工艺厂管理':'按供应商组名称包含“工艺”筛选。','成品供应商':'按供应商组名称包含“成品”筛选。','成品库存':'按销售物料和物料组归类，次品、报废按仓库名称区分。','胚衫库存':'显示物料组名称含“胚衫”或“坯衫”的库存。','物料库存':'显示原料、面辅料和仅采购物料。','裁床管理':'打开工票扫码款式可生成扎号，选择工票列表查看和打印。'};
+ page.innerHTML='<div class="'+(side?'split':'')+'">'+group+'<section class="'+(n==='生产大屏'?'screen':'panel')+'">'+sub+'<div class="filters">'+filter+(fields.length>5?'<button id="more">'+(s.more?'收起':'展开更多')+'</button>':'')+'<button id="reset">重置</button></div><div class="bar">'+(add?make(d,add):'')+(extra||'')+archiveActions(n,d)+(n==='打印中心'&&s.variant!==2?'<button id="batchLabelsBtn">批量打印筛选结果</button>':'')+'<button id="export">导出明细</button><span class="push" id="count"></span><select id="size">'+[12,24,48,100].map(x=>'<option value="'+x+'" '+(x===s.size?'selected':'')+'>'+x+' 条/页</option>').join('')+'</select><button id="prev">‹</button><span id="num"></span><button id="next">›</button> 前往 <input id="jumpList" aria-label="跳转到页" type="number" min="1" style="width:58px"> 页<button id="reload" title="刷新">↻</button>'+(['款式工价','样衣管理'].includes(n)?'<button id="view">切换视图</button>':'')+'</div>'+(notes[n]?'<p class="muted">'+notes[n]+'</p>':'')+'<div id="totals"></div><div id="rows"></div></section></div>';
+ const gridPrefs=tableControls(n,s,cols,$('#rows'),$('#reload').parentElement,refresh);
+ const listKeys=Object.keys(gridPrefs.visible);
+ let filtered=[];
+ function refresh(){
+  filtered=rows.filter(r=>Object.entries(s.q).every(([k,v])=>!v||String(r[k]??'').toLowerCase().includes(v.toLowerCase()))&&(!side||!s.side||r[side[1]]===s.side));
+  gridPrefs.sort(filtered);
+  let max=Math.max(1,Math.ceil(filtered.length/s.size));s.p=Math.max(1,Math.min(max,s.p));
+  $('#count').textContent='共 '+filtered.length+' 条';$('#num').textContent=s.p+' / '+max;$('#jumpList').max=max;$('#jumpList').value=s.p;$('#prev').disabled=s.p===1;$('#next').disabled=s.p===max;
+  let part=filtered.slice((s.p-1)*s.size,s.p*s.size);
+  let sums=keys.filter(k=>!(['amount','balance','paid'].includes(k)&&new Set(filtered.map(r=>r.currency||r.company)).size>1)&&['quantity','amount','cut','done','cost','total_qty','count','balance','paid','completed','remaining','sample_size'].includes(k));
+  $('#totals').innerHTML=insight(n,filtered,cols)+(sums.length?'<div class="bar">'+sums.map(k=>'<b>'+cols[k]+'　'+total(filtered,k)+'</b>').join('　')+'</div>':'');
+  const ops=r=>summary?'<button class="recordLink" data-drill="'+part.indexOf(r)+'">查看明细</button>'+(n==='工资结算'&&r.balance>0?'<button class="recordLink" data-match="'+part.indexOf(r)+'">核销工资</button>':''):form(d,r.name,n==='款式工价'?'工序明细':n==='裁床管理'&&d==='Garment Order Style'?'裁床详情':'详情')+(n==='生产单'&&r.garment_order?' '+form('Garment Order',r.garment_order,'查看订单'):'')+(['Garment Bundle','Garment Order'].includes(d)?' '+'<button data-qr="'+esc(r.name)+'" data-type="'+esc(d)+'">打印二维码</button>':'');
+  let html='<div class="scroll"><table><thead><tr>'+Object.values(gridPrefs.visible).map(l=>'<th>'+l+'</th>').join('')+'<th>操作</th>'+'</tr></thead><tbody>'+part.map(r=>'<tr>'+listKeys.map(k=>'<td>'+cell(k,r[k])+'</td>').join('')+'<td>'+ops(r)+'</td>'+'</tr>').join('')+'</tbody></table></div>';
+  if(s.cards)html='<div class="grid">'+part.map(r=>'<div class="tile">'+cell('main_photo',r.main_photo)+'<h3>'+esc(r.item_code)+'</h3><p>'+esc(r.style_name||r.garment_order)+'</p>'+(r.rate!=null?'<p>工序总价　¥'+esc(r.rate)+'</p>':'')+ops(r)+'</div>').join('')+'</div>';
+  if(n==='库位管理'&&!s.variant&&part.length)html='<div class="grid">'+part.map(r=>form(d,r.name,r.zone+'区 · '+r.shelf+' — '+r.tier+'层 — '+r.slot+'列')).join('')+'</div>';
+  $('#rows').onclick=e=>{if(e.target.dataset.match!=null)return matchPayment(part[e.target.dataset.match]);const i=e.target.dataset.drill;if(i!=null)openRecord({type:d,title:n+' · '+Object.keys(cols).slice(0,2).map(k=>part[i][k]).join(' / '),rows:part[i]._members,columns:summary})};
+  $('#rows').innerHTML=html+(part.length?'':'<div class="empty">暂无数据</div>');
+  gridPrefs.heads();
+ }
+ if(side){
+  function choices(){let a=['',...left.map(r=>r.name).filter(x=>x.includes($('#find').value))];$('#choices').innerHTML=a.map((x,i)=>'<button data-i="'+i+'" class="'+((s.side||'')===x?'active':'')+'">'+esc(x||'全部')+'</button>').join('');$('#choices').onclick=e=>{if(e.target.dataset.i!=null){s.side=a[e.target.dataset.i];s.p=1;choices();refresh()}}}
+  $('#find').oninput=choices;choices()
+ }
+ document.querySelectorAll('[data-key]').forEach(el=>el.oninput=()=>{s.q[el.dataset.key]=el.value.trim();s.p=1;refresh()});
+ document.querySelectorAll('[data-v]').forEach(el=>el.onclick=()=>{s.variant=+el.dataset.v;s.p=1;s.q={};render()});
+ $('#size').onchange=e=>{s.size=+e.target.value;s.p=1;refresh()};
+ $('#jumpList').onchange=e=>{s.p=Math.trunc(+e.target.value)||1;refresh()};
+ $('#prev').onclick=()=>{s.p--;refresh()};$('#next').onclick=()=>{s.p++;refresh()};
+ $('#reload').onclick=render;$('#reset').onclick=()=>{s.q={};s.sortBy=null;s.side='';s.p=1;s.from='';s.to='';s.month=today().slice(0,7);render()};
+ $('#export').onclick=()=>exportRows(filtered,gridPrefs.visible);
+ if($('#more'))$('#more').onclick=()=>{s.more=!s.more;draw(n,s,data,left)};
+ if($('#month'))$('#month').onchange=e=>{s.month=e.target.value||today().slice(0,7);s.p=1;render()};
+ if($('#view'))$('#view').onclick=()=>{s.cards=!s.cards;refresh()};
+ bindExtras(n,s,data,()=>filtered);
+ refresh()
+}
+const popup=$('#workBox'), bodyBox=$('#workBody');
+function pop(label,html){$('#workTitle').textContent=label;bodyBox.innerHTML=html;if(!popup.open)popup.showModal()}
+function instructions(){
+ pop('帮助中心','<h3>生产单</h3><p>先提交销售单，再从生产单导入款式，核对规格和工价后投产。</p><h3>裁床管理</h3><p>选择工票扫码款式，点击裁床编菲，输入床号、本次件数、每扎件数。到裁床明细打印二维码。</p><h3>生产进度</h3><p>按订单查看各款式，按裁床或扎号查看工票。勾选后可指定车缝组、设置加急。点击上数详情核对各道工序的完成情况。</p><a href="/app/garment">ERPNext 工作台 ↗</a>')
+}
+$('#guide').onclick=instructions;
+$('#workClose').onclick=()=>popup.close();
+const icon=path=>'<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>';
+const blank=text=>'<div class="blank"><div style="text-align:center"><svg viewBox="0 0 160 155"><ellipse cx="80" cy="149" rx="78" ry="6" fill="#f6f7fa"/><path fill="#e8eaee" d="M25 76 6 100h24L70 20l54 20-17 36"/><path fill="#f5f6f8" d="M28 75h80v72H28z"/><path fill="#dfe1e7" d="M108 75h27v72h-27z"/><path fill="#eceef2" d="m6 64 26-61 104 43-24 48-6-19H28z"/><path fill="#f7f8fa" d="M107 75h28l25 25h-35zM32 3 95 9l41 37z"/></svg>'+text+'</div></div>';
+async function dashboard(id){
+ const quickStore='garment.shortcuts.'+$('.account').textContent;
+ let shortcuts=JSON.parse(localStorage.getItem(quickStore)||'[]').filter(n=>routes.includes(n));
+ const tasks=[['抄送未读','M2 4h20v16H2zM2 4l10 10L22 4','Notification Log'],['我提交的','M5 5h14v16H5zM9 2h6v5H9zM8 11h8m-8 5h8','Sales Order'],['我经办的','M5 21V9h2v12zm6 0V3h2v18zm6 0V6h2v15z','ToDo'],['待付款','M2 4h15v4H2zm0 4h20v13H2zm13 5h7v4h-7z','Purchase Invoice'],['我的任务','M3 19h18l-2-3V9a7 7 0 0 0-14 0v7zM10 22h4','ToDo']];
+ page.innerHTML='<div class="dash"><section class="tasks"><h3>我的代办事项<span class="push"></span>'+make('Notification','发布公告')+'</h3><div class="quick">'+tasks.map(([l,path,d],i)=>'<button data-task="'+i+'">'+icon(path)+l+'</button>').join('')+'</div></section><section class="shortcuts"><h3>我的快捷入口<span class="push"></span>'+make('Journal Entry','其他费用')+make('Payment Entry','费用报销')+make('Journal Entry','扣款')+'<button class="primary" id="pin">添加快捷入口</button></h3><div id="pins"></div></section><section class="news"><h3>消息通知</h3><div id="news"></div></section></div>';
+ function paintPins(){$('#pins').innerHTML=shortcuts.length?'<div class="quick">'+shortcuts.map(go).join('')+'</div>':blank('暂无快捷入口')}
+ paintPins();$('#pin').onclick=()=>{pop('添加快捷入口','<div class="row">'+routes.slice(1).map(n=>'<label><input type="checkbox" value="'+n+'" '+(shortcuts.includes(n)?'checked':'')+'>'+n+'</label>').join('')+'</div><div class="bar"><button class="primary" id="keep">保存</button></div>');$('#keep').onclick=()=>{shortcuts=[...bodyBox.querySelectorAll('input:checked')].map(e=>e.value);localStorage.setItem(quickStore,JSON.stringify(shortcuts));paintPins();popup.close()}};
+ document.querySelectorAll('[data-task]').forEach(el=>el.onclick=async()=>{
+  const i=+el.dataset.task,[label,,d]=tasks[i],user=$('.account').textContent;
+  const fields=[{subject:'通知',creation:'时间'},{name:'订单号',customer:'客户',status:'状态'},{description:'内容',status:'状态'},{supplier:'供应商',outstanding_amount:'待付款',currency:'币种'},{description:'内容',date:'日期',status:'状态'}][i];
+  const filters=[[['for_user','=',user],['read','=',0]],[['owner','=',user],['docstatus','=',1]],[['modified_by','=',user]],[['docstatus','=',1],['outstanding_amount','>',0]],[['allocated_to','=',user],['status','=','Open']]][i];
+  try{const rows=await list(d,Object.keys(fields).join(' '),filters);if(id===version)openRecord({type:d,title:label,rows,columns:fields})}catch(e){pop(label,errMsg(e))}
+ });
+ try{let msgs=await api('frappe.client.get_list',{doctype:'Notification Log',fields:['subject','creation'],filters:{for_user:$('.account').textContent},limit_page_length:10,order_by:'creation desc'});if(id===version)$('#news').innerHTML=msgs.map(m=>'<p>'+esc(m.subject)+' · '+esc(m.creation.slice(0,16))+'</p>').join('')||blank('暂无消息')}catch{if(id===version)$('#news').textContent='当前账号无法读取通知'}
+}
+async function floorData(){
+ const [styles,orders,sales,masters,bundles,entries,metrics]=await Promise.all([
+ list('Garment Order Style','garment_order item_code colour size quantity entry_mode style_master operation_template is_urgent sewing_group'),
+ list('Garment Order','sales_order order_title company status order_tag notes material_request completed_on'),
+ list('Sales Order','customer transaction_date delivery_date po_no'),
+ list('Garment Style Master','main_photo style_name item_code company'),
+ list('Garment Bundle','order_style bed_number bundle_number colour size quantity creation is_urgent sewing_group'),
+ list('Garment Piece Entry','order_style bundle operation_name quantity employee amount posting_date'),
+ api('erpnext.garment.dispatch.steps')]);
+ const ord=index(orders),so=index(sales),master=index(masters);
+ function collect(rows,k){const m=new Map();for(let r of rows){if(!m.has(r[k]))m.set(r[k],[]);m.get(r[k]).push(r)}return m}
+ const byStyle=collect(bundles,'order_style'),byEntry=collect(entries,'order_style');
+ return styles.filter(s=>ord[s.garment_order]).map(s=>{
+  const o=ord[s.garment_order],sale=so[o.sales_order]||{},m=master[s.style_master]||masters.find(x=>x.company===o.company&&x.item_code===s.item_code)||{};
+  const b=byStyle.get(s.name)||[],cut=total(b,'quantity'),qty=s.quantity;
+  const row={...s,term:sale.delivery_date&&sale.transaction_date?Math.round((Date.parse(sale.delivery_date)-Date.parse(sale.transaction_date))/86400000)+'天':'—',printed:cut?'已编菲':'未编菲',photo:m.main_photo,title:m.style_name||o.order_title,skc:[s.item_code,s.colour].filter(Boolean).join('-'),customer:sale.customer,po:sale.po_no,date:sale.transaction_date,due:sale.delivery_date,finished:o.completed_on?.slice(0,10),tag:o.order_tag,notes:o.notes,state:o.status,company:o.company,purchase:o.material_request?'已申请':'未申请',cut,cutState:cut>=qty?'裁床完成':cut?'部分裁床':'未开始',bed:[...new Set(b.map(t=>t.bed_number))].join(','),bundles:b,entries:byEntry.get(s.name)||[],steps:metrics[s.name]||[],refs:['style:'+s.name,...b.map(x=>'bundle:'+x.name)],is_urgent:s.is_urgent||b.some(x=>x.is_urgent),sewing_group:[...new Set([s.sewing_group,...b.map(x=>x.sewing_group)].filter(Boolean))].join(',')};
+  return calculate(row)
+ })
+}
+function calculate(r){
+ const work=r.steps.map(op=>({op,done:total(r.entries.filter(e=>e.operation_name===op),'quantity')}));
+ let completed=work.length?Math.min(...work.map(v=>v.done)):0;
+ return {...r,work,completed,remaining:r.quantity-completed,progress:work.length?Math.round(100*total(work,'done')/(r.quantity*work.length)):0,phase:completed>=r.quantity?'已完成':work.some(x=>x.done)?'生产中':'未开始'}
+}
+function splitFloor(rows,mode){
+ if(!mode)return rows;
+ return rows.flatMap(r=>{
+  if(!r.bundles.length)return [];
+  let sets=mode===1||mode===3?[...new Set(r.bundles.map(b=>b.bed_number))].map(k=>r.bundles.filter(b=>b.bed_number===k)):r.bundles.map(b=>[b]);
+  return sets.map(bs=>{let b=bs[0],qty=total(bs,'quantity');return calculate({...r,quantity:qty,cut:qty,bed:b.bed_number,colour:b.colour||r.colour,size:b.size||r.size,bundle:bs.length===1?b.name:null,number:bs.map(t=>t.bundle_number).join(','),dateCut:b.creation.slice(0,10),refs:bs.map(t=>'bundle:'+t.name),is_urgent:bs.some(t=>t.is_urgent),sewing_group:[...new Set(bs.map(t=>t.sewing_group).filter(Boolean))].join(','),entries:r.entries.filter(e=>bs.some(t=>t.name===e.bundle))})})
+ })
+}
+function floorKey(r){return JSON.stringify([r.name,...[...r.refs].sort()])}
+function floorSelection(rows,ids){
+ if(!ids.size)return new Set();
+ const selected=new Set(rows.filter(r=>ids.has(floorKey(r))));
+ ids.clear();for(const r of selected)ids.add(floorKey(r));
+ return selected
+}
+function floorJump(row,source,previous){
+ return {q:{},p:1,size:previous?.size||12,cutTab:0,mode:0,hideDone:false,all:true,
+  focus:{name:row.name,label:[row.garment_order,row.item_code,row.colour,row.size].filter(Boolean).join(' · '),source},
+  previous:previous?.focus?previous.previous:previous}
+}
+async function shopFloor(n,s,id){
+ const rows=await floorData();if(id!==version)return;
+ const cut=n==='裁床管理',progress=n==='生产进度',q=s.q;
+ s.cutTab??=1;s.mode??=rows.some(r=>r.bundles.length)?1:0;s.hideDone??=true;
+ const field=(key,label,opts)=>'<label>'+label+(opts?'<select data-f="'+key+'">'+opts.map(o=>'<option '+(q[key]===o?'selected':'')+'>'+esc(o)+'</option>').join('')+'</select>':'<input data-f="'+key+'" value="'+esc(q[key])+'" placeholder="'+(cut?'请输入':'搜索')+label+'">')+'</label>';
+ const dates=(key,label)=>'<label>'+label+'<span class="dates"><input aria-label="'+label+'开始" type="date" data-f="'+key+'From" value="'+esc(q[key+'From'])+'">–<input aria-label="'+label+'结束" type="date" data-f="'+key+'To" value="'+esc(q[key+'To'])+'"></span></label>';
+ const line=(...items)=>'<div class="fline">'+items.join('')+'</div>',cust=field('customer','客户'),code=field('item_code','款号'),order=field('garment_order','订单号'),skc=field('skc','SKC');
+ const tabs=['全部','待裁床','部分裁床','裁床完成','裁床明细'],modes=['按订单','按裁床','按扎号','按裁床加急','按扎号加急'];
+ const filters=progress?line(code,field('po','PO号'),order,skc,'<label>过滤已完成订单<input type="checkbox" class="switch" id="hideDone" '+(s.hideDone?'checked':'')+'></label>')+line(field('bed','床号'),cust,field('sewing_group','车缝组'),'<button class="recordLink" id="expand">'+(s.more?'收起':'展开更多')+'</button>')+(s.more?line(dates('date','下单时间'),field('colour','颜色'),field('size','尺码')):''):cut?line(order,code,field('title','款名'),cust)+line(dates('date','下单时间'),field('sort','时间排序',['下单时间','预计出货','完成时间']),field('direction','排序类型',['倒序','正序']),field('purchase','采购状态',['全部','未申请','已申请']))+line(field('po','PO单号'),dates('finished','完成时间'),'<label>本厂订单<input class="switch" type="checkbox" id="allCompanies" '+(s.all?'checked':'')+'>全部订单</label>')+line('<span class="cutHint">搜索内容时请选择<em>“全部”</em>栏目下搜索</span><button class="primary" id="daily">裁床日报</button><button id="reset" class="push round" title="重置筛选">↻</button>'):line(code,order,skc,field('state','订单状态',['全部','待投产','进行中','已完成']))+line(dates('date','下单时间'),cust,field('tag','标签'));
+ const commands=progress?'<div class="mode">'+modes.map((m,i)=>'<button data-mode="'+i+'" class="'+(i===s.mode?'active':'')+'">'+m+'</button>').join('')+'</div><div class="cmd"><button id="entries" class="primary">上数记录</button><button id="assign" class="primary">车缝分发</button><button class="primary" id="moreActions">更多操作 ﹀</button><button id="urgent" class="warn">设置加急</button><button id="normal" class="gray">取消加急</button></div>':cut?'<button class="red" id="helpCut">操作说明</button><b id="cutNumbers"></b>':'<button class="primary" id="createPlan">新建生产单</button><button class="primary" id="export">导出订单明细</button><button class="primary" id="config">下单规格表配置</button>'+make('Sales Order','新建销售单');
+ page.className='work'+(cut?' cut':'');
+ page.innerHTML='<section class="panel">'+filters+(cut?'<div class="cutTabs">'+tabs.map((t,i)=>'<button data-cut="'+i+'" class="'+(s.cutTab===i?'on':'')+'">'+t+'</button>').join('')+'</div><div class="cutBox">':'')+'<div class="toolbar">'+commands+'<button id="floorSummary">交期预警</button><div id="pages" class="pages"></div></div><div id="stats" class="stats"></div><div id="out"></div>'+(cut?'</div>':'')+'</section>';
+ const picked=s.picked??=new Set();
+ const jump=(dest,i,label)=>'<button type="button" class="recordLink" data-jump="'+dest+'" data-row="'+i+'">'+label+'</button>';
+ if(s.focus)page.querySelector('section').insertAdjacentHTML('afterbegin','<div class="bar" style="background:#eef6ff;padding:8px 14px;color:#2464ad"><b>当前款式　'+esc(s.focus.label)+'</b><button class="recordLink" id="restoreList">恢复原列表</button><button class="recordLink push" id="returnSource">返回'+esc(s.focus.source)+'</button></div>');
+ let filtered=[],part=[],cols={},selection=new Set();
+ function refresh(){
+  let a=splitFloor(rows,progress?s.mode:cut&&s.cutTab===4?2:0);
+  const factory=rows.find(r=>r.company===defaultCompany)?.company||rows[0]?.company;
+  a=a.filter(r=>{
+   if(s.focus&&r.name!==s.focus.name)return false;
+   if(cut&&(!s.all&&r.company!==factory||s.cutTab===1&&r.cut>=r.quantity||s.cutTab===2&&r.cutState!=='部分裁床'||s.cutTab===3&&r.cutState!=='裁床完成'))return false;
+   if(progress&&(s.mode>=3&&!r.is_urgent||s.hideDone&&(r.state==='已完成'||r.phase==='已完成')))return false;
+   return Object.entries(q).every(([k,v])=>{if(!v||v==='全部'||k==='sort'||k==='direction')return true;
+    if(k.endsWith('From'))return r[k.slice(0,-4)]>=v;if(k.endsWith('To'))return r[k.slice(0,-2)]<=v;
+    return String(r[k]??'').toLowerCase().includes(v.toLowerCase())})
+  });
+  let key=q.sort==='预计出货'?'due':q.sort==='完成时间'?'finished':'date';
+  a.sort((x,y)=>(String(y[key]||'').localeCompare(String(x[key]||''))||y.garment_order.localeCompare(x.garment_order))*(q.direction==='正序'?-1:1));
+  const match=(r,k)=>k==='加急中'?r.is_urgent:r.phase===k;
+  if(progress)$('#stats').innerHTML=['加急中','生产中','未开始','已完成'].filter(k=>!s.hideDone||k!=='已完成').map(k=>{const subset=a.filter(r=>match(r,k));const count=s.mode===0?new Set(subset.map(r=>r.garment_order)).size:s.mode===1||s.mode===3?new Set(subset.map(r=>JSON.stringify([r.garment_order,r.bed]))).size:subset.length;return '<button class="'+(s.phase===k?'chosen':'')+'" data-phase="'+k+'">'+k+'　'+count+(s.mode===0?'单':s.mode===2||s.mode===4?'扎':'床')+total(subset,'quantity')+'件</button>'}).join('');
+  filtered=progress&&s.phase?a.filter(r=>match(r,s.phase)):a;
+  const max=Math.max(1,Math.ceil(filtered.length/s.size));s.p=Math.max(1,Math.min(s.p,max));part=filtered.slice((s.p-1)*s.size,s.p*s.size);selection=floorSelection(filtered,picked);
+  $('#pages').innerHTML='共 '+filtered.length+' 条　<select id="limit">'+[12,24,48,100].map(k=>'<option value="'+k+'" '+(k===s.size?'selected':'')+'>'+k+'条/页</option>').join('')+'</select><button data-p="'+(s.p-1)+'" '+(s.p===1?'disabled':'')+'>‹</button>'+Array.from({length:max},(_,i)=>i+1).filter(i=>i===1||i===max||Math.abs(i-s.p)<3).map(i=>'<button class="'+(s.p===i?'active':'')+'" data-p="'+i+'">'+i+'</button>').join('')+'<button data-p="'+(s.p+1)+'" '+(s.p===max?'disabled':'')+'>›</button> 前往 <input type="number" id="jump" min="1" max="'+max+'" value="'+s.p+'"> 页 <button class="round" title="刷新" id="refetch">↻</button>';
+  $('#limit').onchange=e=>{s.size=+e.target.value;s.p=1;refresh()};$('#jump').onchange=e=>{s.p=Math.trunc(+e.target.value)||1;refresh()};$('#refetch').onclick=render;
+  if(cut)$('#cutNumbers').textContent='款数：'+new Set(filtered.map(r=>r.item_code)).size+'　订单数：'+new Set(filtered.map(r=>r.garment_order)).size+'　'+(s.cutTab===4?'裁床数：'+total(filtered,'cut'):'待裁床数：'+(total(filtered,'quantity')-total(filtered,'cut')));
+  if(progress)cards();else grid();
+  if(!part.length)$('#out').insertAdjacentHTML('beforeend',blank(progress&&s.mode>0&&!rows.some(r=>r.bundles.length)?'暂无工票，请切换到按订单查看':'暂无数据'))
+ }
+ function grid(){
+  cols=cut?columns('cutState:状态 purchase:采购状态 garment_order:订单号 po:PO单号 tag:订单标签 notes:订单备注 customer:客户 item_code:款号 title:款名 bed:床号 colour:颜色 size:尺码 quantity:下单数 cut:裁床数 date:下单时间 finished:完成时间 term:货期 due:预计出货 printed:编菲状态'):columns('photo:图片 garment_order:订单号 item_code:款号 title:款名 skc:SKC customer:客户 colour:颜色 size:尺码 tag:标签 notes:备注 quantity:下单数 cut:裁床数 completed:完成件数 shipped:出货数 remaining:剩余数 progress:生产进度 date:下单时间 due:预计出货时间');
+  if(cut&&s.cutTab===4)cols=columns('garment_order:订单号 item_code:款号 customer:客户 bed:床号 number:扎号 colour:颜色 size:尺码 cut:裁床数 dateCut:裁床时间 sewing_group:车缝组');
+  let visible=Object.keys(cols).filter(k=>cut||!s.hidden?.includes(k));
+  function value(r,k,i){
+   if(k==='tag'||k==='notes')return '<button class="recordLink" data-change="'+k+'" data-idx="'+i+'">'+(k==='tag'?esc(r.tag||'编辑'):'查看')+'</button>';
+   if(k==='garment_order')return recordButton('Garment Order',r.garment_order)+(cut?'':'<br><small>'+esc(r.state)+'</small>');
+   if(k==='quantity')return recordButton('Garment Order Style',r.name,String(r.quantity));
+   if(k==='cutState'||k==='purchase')return '<span class="tag '+(k==='cutState'&&r.cut?'green':'')+'">'+esc(r[k])+'</span>';
+   if(k==='item_code'&&cut)return esc(r[k])+(r.photo?'<br>'+cell('photo',r.photo):'');
+   if(k==='progress')return '<progress style="width:85px" max="100" value="'+r.progress+'"></progress> '+r.progress+'%';
+   return cell(k,r[k])
+  }
+  $('#out').innerHTML='<div class="scroll"><table><thead><tr>'+visible.map(k=>'<th class="'+(['garment_order','item_code','date','due'].includes(k)?'long':'')+'">'+cols[k]+'</th>').join('')+'<th>操作</th></tr></thead><tbody>'+part.map((r,i)=>'<tr>'+visible.map(k=>'<td>'+value(r,k,i)+'</td>').join('')+'<td>'+recordButton('Garment Order Style',r.name,'详情')+(cut&&r.entry_mode==='工票扫码'&&r.state==='进行中'&&!r.bundle?'<button class="recordLink" data-cutrow="'+i+'">裁床编菲</button>':'')+(r.bundle?'<button class="recordLink" data-qr="'+esc(r.bundle)+'" data-type="Garment Bundle">打印票菲</button>':'')+recordButton('Garment Order',r.garment_order,'查看订单')+jump('生产进度',i,'看进度')+(!cut?jump('裁床管理',i,'看裁床'):'')+'</td></tr>').join('')+'</tbody></table></div>'
+ }
+ function cards(){
+  $('#out').innerHTML='<label><input type="checkbox" id="allRows"> 本页全选</label>　<span id="picked" aria-live="polite"></span>　<button class="recordLink" id="clearPicked">清空选择</button><div class="jobs">'+part.map((r,i)=>'<div class="job"><div class="art"><input type="checkbox" data-pick="'+i+'" '+(selection.has(r)?'checked':'')+'>'+(r.photo?cell('photo',r.photo):'<div style="height:94px"></div>')+'<small>车缝：'+r.phase+'</small><small>'+esc(r.sewing_group||'未分组')+'</small></div><div><button class="recordLink r" data-log="'+i+'">上数详情</button><span style="color:red">货期：'+esc(r.due||'–')+'</span><br>款号：'+esc(r.item_code)+'<br>订单号：'+recordButton('Garment Order',r.garment_order)+jump('裁床管理',i,'看裁床')+'<div class="twins"><span>床号：'+esc(r.bed||'–')+'</span><span>'+(r.number?'扎号：'+esc(r.number):'工厂：本厂')+'</span><span>裁货数：'+r.cut+'</span><span>时间：'+esc(r.dateCut||r.date)+'</span><span>颜色：'+esc(r.colour||'–')+'</span><span>尺码：'+esc(r.size||'–')+'</span></div></div><div class="remark">备注：'+esc(r.notes||'–')+' <button class="recordLink" data-change="notes" data-idx="'+i+'">✎</button>'+(r.is_urgent?'<br>加急中':'')+'</div><div class="steps">'+r.work.map(w=>'<div>'+esc(w.op)+' <small>'+w.done+'/'+r.quantity+'</small><progress max="'+r.quantity+'" value="'+w.done+'"></progress></div>').join('')+recordButton('Garment Order Style',r.name,'详情')+'</div></div>').join('')+'</div>';
+  $('#allRows').onchange=e=>{document.querySelectorAll('[data-pick]').forEach(el=>el.checked=e.target.checked);pick()};
+  page.querySelectorAll('[data-pick]').forEach(el=>el.onchange=pick);showSelection()
+ }
+ function showSelection(){
+  const count=part.filter(r=>selection.has(r)).length;
+  $('#picked').textContent='本页 '+count+' / '+part.length+'　共选 '+selection.size+' 条 · '+total([...selection],'quantity')+' 件';
+  $('#allRows').checked=count>0&&count===part.length;
+  $('#allRows').indeterminate=count>0&&count<part.length;
+  $('#allRows').disabled=!part.length;$('#clearPicked').disabled=!selection.size
+ }
+ function pick(){
+  for(const el of page.querySelectorAll('[data-pick]')){
+   const key=floorKey(part[+el.dataset.pick]);
+   if(el.checked)picked.add(key);else picked.delete(key)
+  }
+  selection=floorSelection(filtered,picked);showSelection()
+ }
+ function logs(records){openRecord({type:'Garment Piece Entry',title:'上数记录',rows:records.flatMap(r=>r.entries),columns:columns('posting_date:日期 employee:员工 order_style:款式 bundle:扎号 operation_name:工序 quantity:数量 amount:金额')})}
+ function edit(label,targets,field,value){
+  if(!targets.length)return pop(label,'请先勾选需操作的记录');
+  targets=[...new Set(targets)];
+  if(targets.length>500)return pop(label,'包含 '+targets.length+' 个款式和工票，请分批选择，每次最多 500 个。');
+  const batch=field==='is_urgent'||field==='sewing_group';
+  if(batch&&[...selection].some(r=>r.state!=='进行中'))return pop(label,'所选记录含未投产或已完成的生产单，请只选择进行中的生产单。');
+  let fixed=field==='is_urgent';
+  pop(label,(batch?'<p>共选 '+selection.size+' 条 · '+total([...selection],'quantity')+' 件，涉及 '+targets.length+' 个款式和工票</p><div style="max-height:180px;overflow:auto">'+[...selection].map(r=>'<p>'+esc([r.garment_order,r.item_code,r.colour,r.size,r.bed,r.number].filter(Boolean).join(' · '))+'</p>').join('')+'</div>':'')+(fixed?'确认'+label+'？':'<textarea id="newVal" placeholder="'+label+'">'+esc(value)+'</textarea>')+'<p id="msg"></p><div class="bar"><button id="no">关闭</button><button class="primary" id="yes">'+(fixed?'确认':'保存')+'</button></div>');
+  $('#no').onclick=()=>popup.close();$('#yes').onclick=async e=>{e.target.disabled=true;try{await api('erpnext.garment.dispatch.apply',{targets,field,value:fixed?value:$('#newVal').value.trim()});if(batch)picked.clear();popup.close();render()}catch(err){$('#msg').textContent=err.message;e.target.disabled=false}}
+ }
+ function config(){
+  pop('下单规格表配置','<div class="row">'+Object.entries(cols).map(([k,l])=>'<label><input type="checkbox" value="'+k+'" '+(!s.hidden?.includes(k)?'checked':'')+'>'+l+'</label>').join('')+'</div><div class="bar"><button id="keepCols" class="primary">保存</button></div>');
+  $('#keepCols').onclick=()=>{s.hidden=[...bodyBox.querySelectorAll('input:not(:checked)')].map(el=>el.value);localStorage.setItem('garment.order.columns',JSON.stringify(s.hidden));popup.close();refresh()}
+ }
+ s.hidden??=JSON.parse(localStorage.getItem('garment.order.columns')||'[]');
+ page.querySelectorAll('[data-f]').forEach(el=>el.oninput=()=>{q[el.dataset.f]=el.value.trim();s.p=1;refresh()});
+ page.onclick=e=>{
+  if(version!==id)return;
+  let b=e.target.closest('button');if(!b)return;
+  const v=b.dataset;
+  if(v.jump){
+   const r=part[+v.row];if(!r||!['生产进度','裁床管理'].includes(v.jump))return;
+   if(s.focus?.source===v.jump&&states[v.jump]?.focus?.name===r.name){
+    if(s.previous)states[n]=s.previous;else delete states[n]
+   }else states[v.jump]=floorJump(r,n,states[v.jump]);
+   navigate(v.jump);return
+  }
+  if(b.id==='restoreList'||b.id==='returnSource'){
+   if(s.previous)states[n]=s.previous;else delete states[n];
+   navigate(b.id==='returnSource'?s.focus.source:n);return
+  }
+  if(b.id==='clearPicked'){picked.clear();refresh();return}
+  if(v.p){s.p=+v.p;refresh()}
+  if(v.cut!=null){s.cutTab=+v.cut;s.p=1;render()}
+  if(v.mode!=null){if(+v.mode!==s.mode)picked.clear();s.mode=+v.mode;s.phase='';s.p=1;render()}
+  if(v.phase){s.phase=s.phase===v.phase?'':v.phase;s.p=1;refresh()}
+  if(v.log!=null)logs([part[v.log]]);
+  if(v.change){let r=part[v.idx];edit(v.change==='tag'?'订单标签':'订单备注',['order:'+r.garment_order],v.change==='tag'?'order_tag':'notes',r[v.change])}
+  if(v.cutrow!=null){
+   let r=part[v.cutrow],left=r.quantity-r.cut;
+   pop('裁床编菲',facts([['订单号',esc(r.garment_order)],['款号',esc(r.item_code)],['待裁数',left]])+'<form id="bundleForm"><div class="fline" style="margin-top:15px"><label>床号<input required name="bed"></label><label>本次件数<input required type="number" name="qty" min="1" max="'+left+'" value="'+left+'"></label><label>每扎件数<input required type="number" name="batch" min="1" value="'+Math.min(left,10)+'"></label></div><p id="msg"></p><div class="bar"><button class="primary" '+(left<=0?'disabled':'')+'>确认编菲</button></div></form>');
+   $('#bundleForm').onsubmit=async ev=>{ev.preventDefault();let fd=new FormData(ev.target);ev.submitter.disabled=true;try{await api('erpnext.garment.api.generate_bundles',{style_id:r.name,bed_number:fd.get('bed').trim(),colour:r.colour||'',size:r.size||'',quantity:+fd.get('qty'),bundle_size:+fd.get('batch')});popup.close();s.cutTab=4;s.p=1;render()}catch(err){$('#msg').textContent=err.message;ev.submitter.disabled=false}}
+  }
+  if(['urgent','normal','assign'].includes(b.id))edit(b.textContent,[...selection].flatMap(r=>r.refs),b.id==='assign'?'sewing_group':'is_urgent',b.id==='assign'?'':+(b.id==='urgent'));
+  if(b.id==='entries')logs(selection.size?[...selection]:filtered);
+  if(b.id==='config')config();
+  if(b.id==='floorSummary'){
+   const late=filtered.filter(r=>r.remaining>0&&r.due).sort((a,b)=>a.due.localeCompare(b.due));
+   pop('未完成款式 · 按交期排序','<div class="scroll"><table><thead><tr><th>生产单</th><th>款号</th><th>颜色 / 尺码</th><th>交期</th><th>剩余件数</th><th>状态</th></tr></thead><tbody>'+late.map(r=>'<tr>'+[r.garment_order,r.item_code,[r.colour,r.size].join(' / '),r.due,r.remaining,r.due<today()?'已逾期':r.due===today()?'今日到期':'待交付'].map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+(late.length?'':blank('没有已设置交期的待完成款式')))
+  }
+  if(b.id==='export')exportRows(filtered,cols);
+  if(b.id==='daily'){let lines=splitFloor(rows,2);openRecord({title:'裁床日报',rows:lines.map(r=>({...r,name:r.bundle})).sort((a,b)=>b.dateCut.localeCompare(a.dateCut)),columns:columns('dateCut:裁床日期 garment_order:订单号 item_code:款号 bed:床号 number:扎号 cut:件数'),type:'Garment Bundle'});}
+  if(b.id==='helpCut')instructions();
+  if(b.id==='expand'){s.more=!s.more;render()}
+  if(b.id==='moreActions'){pop('更多操作','<div class="bar"><button id="downloadProgress">导出进度</button><button id="clearFilter">重置筛选</button></div>');$('#downloadProgress').onclick=()=>exportRows(filtered,columns('garment_order:订单号 item_code:款号 bed:床号 number:扎号 quantity:数量 phase:状态 progress:进度 sewing_group:车缝组'));$('#clearFilter').onclick=()=>{popup.close();delete states[n];render()}}
+  if(b.id==='reset'){delete states[n];render()}
+ };
+ if(progress)$('#hideDone').onchange=e=>{s.hideDone=e.target.checked;s.phase='';s.p=1;refresh()};
+ if(cut)$('#allCompanies').onchange=e=>{s.all=e.target.checked;s.p=1;refresh()};
+ refresh()
+}
+
+async function render(){
+ page.className='';page.onclick=null;
+ clearTimeout(timer);let id=++version,n=current;
+ let s=states[n]??={q:{},p:1,size:12,cards:n==='样衣管理'?localStorage.getItem('studio.sample.layout')!=='list':n==='款式工价',month:today().slice(0,7)};
+ page.innerHTML='<div class="panel">正在读取数据…</div>';
+ try{
+  if(n==='首页')return await dashboard(id);
+  if(ledgerPages.includes(n))return await ledgerPage(n,s,id);
+  if(studioNames.includes(n))return await studioPage(n,s,id);
+  if(['生产单','生产进度','裁床管理'].includes(n))return await shopFloor(n,s,id);
+  let [data,left]=await Promise.all([dataset(n,s),sides[n]?list(sides[n][0],'name'):[]]);
+  if(id!==version)return;draw(n,s,data,left);
+  if(n==='生产大屏')timer=setTimeout(render,60000)
+ }catch(e){if(id===version)page.innerHTML='<div class="panel"><p class="error">'+esc(e.message)+'</p><button id="again">重新加载</button> '+(specs[n]?form(specs[n].d,'','打开原始单据'):'')+'</div>';if($('#again'))$('#again').onclick=render}
+}
+const editor=$('#editor');
+async function startOrder(){
+ if(editor.querySelector('#sales')){editor.showModal();return}
+ editor.innerHTML='<header><b>生产建单</b><button class="push" id="hide">收起 ×</button></header><div class="panel"><div class="filters"><label>关联销售单<select id="sales"><option value="">请选择已提交的销售订单</option></select></label><label>生产单标题<input id="subject" placeholder="请输入标题"></label><span id="dates"></span></div><label id="drop">图片　点击或拖拽上传<input type="file" hidden accept="image/jpeg,image/png,image/webp" id="photo"><img class="thumb" alt="" id="preview"></label><div id="matrix"></div><h3>生产要求</h3><textarea id="notes" rows="4" placeholder="填写工艺、包装及交付要求"></textarea><p id="notice"></p><div class="bar"><button id="saveplan" class="primary" disabled>保存为待投产</button><button id="discard">放弃录入</button></div></div>';
+ editor.showModal();
+ $('#hide').onclick=()=>editor.close();
+ $('#discard').onclick=()=>{if(confirm('放弃当前录入内容？')){editor.close();editor.innerHTML=''}};
+ const notice=$('#notice'),sales=$('#sales'),matrix=$('#matrix'),save=$('#saveplan');
+ let photo,templates,orders,profiles;
+ function image(file){
+  if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5242880){notice.textContent='请使用 5 MB 以内的 JPG、PNG 或 WebP 图片';return}
+  photo=file;$('#preview').src=URL.createObjectURL(file)
+ }
+ $('#drop').ondragover=e=>e.preventDefault();$('#drop').ondrop=e=>{e.preventDefault();image(e.dataTransfer.files[0])};$('#photo').onchange=e=>image(e.target.files[0]);
+ const options=rs=>rs.map(o=>'<option value="'+esc(o.name)+'">'+esc(o.template_name||o.name)+'</option>').join('');
+ try{
+  let [so,existing,ts,ps]=await Promise.all([list('Sales Order','customer transaction_date delivery_date company status',[['docstatus','=',1]]),list('Garment Order','sales_order'),list('Garment Operation Template','template_name'),list('Garment Style Master','item_code company colour size_range operation_template')]);
+  orders=so.filter(o=>!['Closed','Cancelled'].includes(o.status)&&!existing.some(x=>x.sales_order===o.name));templates=ts;profiles=ps;
+  sales.innerHTML+=options(orders);
+  if(!orders.length)notice.textContent='暂无未关联的销售单。请先收起窗口，在“新建销售单”中创建并提交销售订单，再点此处刷新。';
+  notice.onclick=()=>{if(!orders.length){editor.close();editor.innerHTML='';startOrder()}}
+ }catch(e){notice.textContent=e.message;return}
+ function op(block,name='',rate=''){
+  let row=document.createElement('div');row.className='bar op';row.innerHTML='<input placeholder="工序名称" value="'+esc(name)+'"><input type="number" min="0" step="0.0001" placeholder="工序单价（元）" value="'+esc(rate)+'"><button>删除</button>';row.querySelector('button').onclick=()=>row.remove();block.querySelector('.ops').append(row)
+ }
+ sales.onchange=async()=>{
+  save.disabled=true;matrix.innerHTML='';let so=orders.find(o=>o.name===sales.value);if(!so)return;
+  $('#dates').textContent=so.customer+'　下单 '+so.transaction_date+'　预计出货 '+so.delivery_date;
+  $('#subject').value=so.customer+' · '+so.name;notice.textContent='';
+  try{
+   sales.disabled=true;let doc=await api('frappe.client.get',{doctype:'Sales Order',name:so.name});
+   if(sales.value!==so.name)return;
+   for(let item of grouped(doc.items,['item_code','item_name'],['qty'])){
+    const p=profiles.find(x=>x.item_code===item.item_code&&x.company===so.company);
+    let b=document.createElement('section');b.className='plan';b.dataset.item=item.item_code;b.dataset.qty=item.qty;
+    b.innerHTML='<h3>'+esc(item.item_code)+'　'+esc(item.item_name)+' · '+item.qty+' 件</h3><div class="filters"><label>颜色<input class="colors" value="'+esc(p?.colour||'默认')+'"></label><label>尺码<input class="sizes" value="均码"></label><button class="generate">更新规格表</button><small>多项用逗号分隔</small></div><div class="scroll sheet"></div><div class="bar"><b>车缝工序</b><select class="mode"><option>订单扫码</option><option>工票扫码</option></select><select class="template"><option value="">选择工序模板</option>'+options(templates)+'</select><button class="add">＋ 增加工序</button></div><div class="ops"></div>';
+    matrix.append(b);
+    const find=q=>b.querySelector(q),split=q=>[...new Set(find(q).value.split(/[,，、]/).map(x=>x.trim()).filter(Boolean))];
+    function table(){
+     let colors=split('.colors'),sizes=split('.sizes'),old=new Map([...b.querySelectorAll('.qty')].map(i=>[JSON.stringify([i.dataset.c,i.dataset.s]),i.value]));
+     if(!colors.length||!sizes.length||colors.length*sizes.length>200){notice.textContent='请检查颜色和尺码，最多 200 个组合';return}
+     find('.sheet').innerHTML='<table><thead><tr><th>颜色 / 尺码</th>'+sizes.map(x=>'<th>'+esc(x)+'</th>').join('')+'<th>合计</th></tr></thead><tbody>'+colors.map(c=>'<tr><td>'+esc(c)+'</td>'+sizes.map(z=>'<td><input class="qty" type="number" min="0" step="1" data-c="'+esc(c)+'" data-s="'+esc(z)+'" value="'+esc(colors.length*sizes.length===1?item.qty:old.get(JSON.stringify([c,z]))||0)+'"></td>').join('')+'<td class="sum"></td></tr>').join('')+'</tbody></table>';
+     find('.sheet').oninput=()=>b.querySelectorAll('tbody tr').forEach(tr=>tr.querySelector('.sum').textContent=[...tr.querySelectorAll('.qty')].reduce((a,i)=>a+Number(i.value),0));find('.sheet').oninput();b.dataset.dirty=''
+    }
+    find('.colors').oninput=find('.sizes').oninput=()=>b.dataset.dirty='1';find('.generate').onclick=table;table();
+    find('.add').onclick=()=>op(b);
+    let t=find('.template');
+    t.onchange=async()=>{
+     if(!t.value)return;
+     const name=t.value;
+     try{let tpl=await api('frappe.client.get',{doctype:'Garment Operation Template',name});if(t.value!==name)return;
+      find('.ops').innerHTML='';tpl.operations.forEach(x=>op(b,x.operation_name,x.piece_rate))
+     }catch(e){notice.textContent=e.message}
+    };
+    if(p?.operation_template){t.value=p.operation_template;await t.onchange()}else op(b)
+   }
+   save.disabled=false
+  }catch(e){notice.textContent=e.message}finally{sales.disabled=false}
+ };
+ save.onclick=async()=>{
+  save.disabled=true;
+  try{
+   if(!$('#subject').value.trim())throw Error('请填写标题');
+   let lines=[];
+   for(let b of matrix.querySelectorAll('.plan')){
+    if(b.dataset.dirty)throw Error('请先更新规格表');
+    let operations=[...b.querySelectorAll('.op')].map(row=>{let [a,p]=row.querySelectorAll('input');if(!a.value.trim()||!p.value||Number(p.value)<0)throw Error('请填写工序及非负单价');return {operation_name:a.value.trim(),piece_rate:Number(p.value)}});
+    if(!operations.length||new Set(operations.map(x=>x.operation_name)).size!==operations.length)throw Error('请至少添加一道工序，工序名称不能重复');
+    let sum=0;for(let el of b.querySelectorAll('.qty')){
+     let quantity=Number(el.value);if(!Number.isInteger(quantity)||quantity<0)throw Error('数量须为非负整数');if(!quantity)continue;
+     sum+=quantity;lines.push({item_code:b.dataset.item,colour:el.dataset.c,size:el.dataset.s,quantity,entry_mode:b.querySelector('.mode').value,template:b.querySelector('.template').value,operations})
+    }
+    if(sum!==+b.dataset.qty)throw Error(b.dataset.item+' 数量合计应为 '+b.dataset.qty)
+   }
+   const name=await api('erpnext.garment.production_entry.create_plan',{sales_order:sales.value,title:$('#subject').value,notes:$('#notes').value,lines});
+   if(photo){
+    let fd=new FormData();fd.append('file',photo);fd.append('doctype','Garment Order');fd.append('docname',name);fd.append('is_private','1');
+    try{let r=await fetch('/api/method/upload_file',{method:'POST',headers:{'X-Frappe-CSRF-Token':csrf},body:fd});if(!r.ok)throw Error()}catch{alert('订单已保存，图片上传失败，请在订单详情中补传')}
+   }
+   editor.close();editor.innerHTML='';render();openRecord({type:'Garment Order',name})
+  }catch(e){notice.textContent=e.message;save.disabled=false}
+ }
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='createPlan')startOrder();
+ if(b.dataset.qr){
+  const img=$('#labelqr');img.removeAttribute('src');$('#labelname').textContent=b.dataset.qr;
+  try{img.src=await api('erpnext.garment.api.qr_image',{doctype:b.dataset.type,name:b.dataset.qr});$('#labelprint').showModal()}catch(err){alert(err.message)}
+ }
+});
+
+{% endraw %}
+{% include "erpnext/garment/studio_ui.html" %}
+{% include "erpnext/garment/ledger_ui.html" %}
+{% include "erpnext/garment/operations_ui.html" %}
+{% raw %}
+navigate(decodeURIComponent(location.hash.slice(1)));
+{% endraw %}
+</script></body></html>

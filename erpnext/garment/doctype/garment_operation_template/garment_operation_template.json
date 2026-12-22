@@ -1,0 +1,44 @@
+{
+  "doctype": "DocType",
+  "name": "Garment Operation Template",
+  "module": "Garment",
+  "engine": "InnoDB",
+  "autoname": "field:template_name",
+  "istable": 0,
+  "field_order": [
+    "template_name",
+    "operations"
+  ],
+  "fields": [
+    {
+      "fieldname": "template_name",
+      "label": "模板名称",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "in_list_view": 1,
+      "unique": 1
+    },
+    {
+      "fieldname": "operations",
+      "label": "工序单价",
+      "fieldtype": "Table",
+      "options": "Garment Operation Rate"
+    }
+  ],
+  "permissions": [
+    {
+      "role": "Manufacturing Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 1,
+      "export": 1,
+      "print": 1,
+      "report": 1
+    }
+  ],
+  "track_changes": 1,
+  "title_field": "template_name",
+  "sort_field": "modified",
+  "sort_order": "DESC"
+}

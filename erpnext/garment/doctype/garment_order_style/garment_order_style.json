@@ -1,0 +1,127 @@
+{
+  "doctype": "DocType",
+  "name": "Garment Order Style",
+  "module": "Garment",
+  "engine": "InnoDB",
+  "autoname": "format:GS-{#####}",
+  "istable": 0,
+  "field_order": [
+    "garment_order",
+    "item_code",
+    "colour",
+    "size",
+    "quantity",
+    "style_master",
+    "bom_no",
+    "operation_template",
+    "entry_mode",
+    "work_order",
+    "operations",
+    "sewing_group",
+    "is_urgent"
+  ],
+  "fields": [
+    {
+      "fieldname": "garment_order",
+      "label": "服装订单",
+      "fieldtype": "Link",
+      "options": "Garment Order",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "item_code",
+      "label": "款式 / ERPNext 物料",
+      "fieldtype": "Link",
+      "options": "Item",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "colour",
+      "label": "颜色",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "size",
+      "label": "尺码",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "quantity",
+      "label": "计划数量",
+      "fieldtype": "Int",
+      "reqd": 1,
+      "in_list_view": 1,
+      "non_negative": 1
+    },
+    {
+      "fieldname": "operation_template",
+      "label": "工序模板",
+      "fieldtype": "Link",
+      "options": "Garment Operation Template"
+    },
+    {
+      "fieldname": "operations",
+      "label": "独立工序单价",
+      "fieldtype": "Table",
+      "options": "Garment Operation Rate"
+    },
+    {
+      "fieldname": "entry_mode",
+      "label": "上数方式",
+      "fieldtype": "Select",
+      "options": "订单扫码\n工票扫码",
+      "default": "订单扫码",
+      "reqd": 1
+    },
+    {
+      "fieldname": "style_master",
+      "label": "款式档案",
+      "fieldtype": "Link",
+      "options": "Garment Style Master"
+    },
+    {
+      "fieldname": "bom_no",
+      "label": "投产物料清单",
+      "fieldtype": "Link",
+      "options": "BOM"
+    },
+    {
+      "fieldname": "work_order",
+      "label": "ERPNext 生产工单",
+      "fieldtype": "Link",
+      "options": "Work Order",
+      "read_only": 1
+    },
+    {
+      "fieldname": "sewing_group",
+      "label": "车缝组",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "no_copy": 1
+    },
+    {
+      "fieldname": "is_urgent",
+      "label": "加急",
+      "fieldtype": "Check",
+      "read_only": 1,
+      "no_copy": 1
+    }
+  ],
+  "permissions": [
+    {
+      "role": "Manufacturing Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 1,
+      "export": 1,
+      "print": 1,
+      "report": 1
+    }
+  ],
+  "track_changes": 1,
+  "sort_field": "modified",
+  "sort_order": "DESC"
+}

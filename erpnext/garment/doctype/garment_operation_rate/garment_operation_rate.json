@@ -1,0 +1,58 @@
+{
+  "doctype": "DocType",
+  "name": "Garment Operation Rate",
+  "module": "Garment",
+  "engine": "InnoDB",
+  "autoname": "hash",
+  "istable": 1,
+  "field_order": [
+    "operation_name",
+    "piece_rate",
+    "owner_name",
+    "op_note",
+    "open_rate",
+    "stage"
+  ],
+  "fields": [
+    {
+      "fieldname": "operation_name",
+      "label": "工序名称",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "piece_rate",
+      "label": "计件单价",
+      "fieldtype": "Currency",
+      "reqd": 1,
+      "in_list_view": 1,
+      "non_negative": 1,
+      "precision": "2"
+    },
+    {
+      "fieldname": "owner_name",
+      "label": "负责人",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "op_note",
+      "label": "备注",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "open_rate",
+      "label": "开放单价",
+      "fieldtype": "Check"
+    },
+    {
+      "fieldname": "stage",
+      "label": "分组",
+      "fieldtype": "Data"
+    }
+  ],
+  "permissions": [],
+  "track_changes": 0,
+  "sort_field": "modified",
+  "sort_order": "DESC"
+}

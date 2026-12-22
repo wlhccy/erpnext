@@ -1,0 +1,87 @@
+{
+  "doctype": "DocType",
+  "name": "Garment Sample Movement",
+  "module": "Garment",
+  "autoname": "format:GSM-{######}",
+  "engine": "InnoDB",
+  "fields": [
+    {
+      "fieldname": "style",
+      "label": "样衣",
+      "fieldtype": "Link",
+      "options": "Garment Style Master",
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "warehouse",
+      "label": "仓库",
+      "fieldtype": "Link",
+      "options": "Warehouse",
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "movement",
+      "label": "类型",
+      "fieldtype": "Data",
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "qty",
+      "label": "数量",
+      "fieldtype": "Int",
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "balance",
+      "label": "结存",
+      "fieldtype": "Int",
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "customer",
+      "label": "客户",
+      "fieldtype": "Link",
+      "options": "Customer",
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "due_date",
+      "label": "应还日期",
+      "fieldtype": "Date",
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "ref_no",
+      "label": "关联单据",
+      "fieldtype": "Data",
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "note",
+      "label": "备注",
+      "fieldtype": "Data",
+      "in_list_view": 1
+    }
+  ],
+  "field_order": [
+    "style",
+    "warehouse",
+    "movement",
+    "qty",
+    "balance",
+    "customer",
+    "due_date",
+    "ref_no",
+    "note"
+  ],
+  "permissions": [
+    {
+      "role": "Manufacturing Manager",
+      "read": 1,
+      "report": 1,
+      "export": 1
+    }
+  ],
+  "sort_field": "creation",
+  "sort_order": "DESC"
+}

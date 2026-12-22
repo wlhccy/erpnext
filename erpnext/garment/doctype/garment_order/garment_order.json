@@ -1,0 +1,114 @@
+{
+  "doctype": "DocType",
+  "name": "Garment Order",
+  "module": "Garment",
+  "engine": "InnoDB",
+  "autoname": "format:GO-{#####}",
+  "istable": 0,
+  "field_order": [
+    "order_title",
+    "sales_order",
+    "company",
+    "status",
+    "progress_html",
+    "photo_upload",
+    "material_request",
+    "material_warehouse",
+    "notes",
+    "order_tag",
+    "completed_on"
+  ],
+  "fields": [
+    {
+      "fieldname": "order_title",
+      "label": "订单名称",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "sales_order",
+      "label": "ERPNext 销售订单",
+      "fieldtype": "Link",
+      "options": "Sales Order",
+      "reqd": 1,
+      "in_list_view": 1,
+      "unique": 1
+    },
+    {
+      "fieldname": "company",
+      "label": "公司",
+      "fieldtype": "Link",
+      "options": "Company",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "status",
+      "label": "状态",
+      "fieldtype": "Select",
+      "options": "待投产\n进行中\n已完成",
+      "default": "待投产",
+      "read_only": 1
+    },
+    {
+      "fieldname": "photo_upload",
+      "label": "订单图片",
+      "fieldtype": "HTML"
+    },
+    {
+      "fieldname": "notes",
+      "label": "备注",
+      "fieldtype": "Small Text"
+    },
+    {
+      "fieldname": "progress_html",
+      "label": "订单进度与工序成本",
+      "fieldtype": "HTML"
+    },
+    {
+      "fieldname": "material_request",
+      "label": "采购申请",
+      "fieldtype": "Link",
+      "options": "Material Request",
+      "read_only": 1
+    },
+    {
+      "fieldname": "material_warehouse",
+      "label": "备料仓库",
+      "fieldtype": "Link",
+      "options": "Warehouse",
+      "read_only": 1
+    },
+    {
+      "fieldname": "order_tag",
+      "label": "订单标签",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "no_copy": 1
+    },
+    {
+      "fieldname": "completed_on",
+      "label": "完成时间",
+      "fieldtype": "Datetime",
+      "read_only": 1,
+      "no_copy": 1
+    }
+  ],
+  "permissions": [
+    {
+      "role": "Manufacturing Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 1,
+      "export": 1,
+      "print": 1,
+      "report": 1
+    }
+  ],
+  "track_changes": 1,
+  "title_field": "order_title",
+  "sort_field": "modified",
+  "sort_order": "DESC"
+}

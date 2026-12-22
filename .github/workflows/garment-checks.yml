@@ -1,0 +1,29 @@
+name: Garment business checks
+on:
+  push:
+    branches: ["codex/garment-industry"]
+    paths: ["erpnext/garment/**", "garment_wechat/**", ".github/workflows/garment-checks.yml"]
+  pull_request:
+    paths: ["erpnext/garment/**", "garment_wechat/**", ".github/workflows/garment-checks.yml"]
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check Python syntax and DocType JSON
+        run: |
+          python -m compileall -q erpnext/garment
+          python -c 'import pathlib,json; [json.loads(p.read_text()) for p in pathlib.Path("erpnext/garment").rglob("*.json")]'
+      - name: Check JavaScript syntax
+        run: find erpnext/garment garment_wechat -name '*.js' -exec node --check {} \;
+
+      - name: Run garment business rule tests
+        run: python -m unittest discover -s erpnext/garment -p test_business.py

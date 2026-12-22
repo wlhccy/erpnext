@@ -1,0 +1,25 @@
+<view wx:if="{{!loggedIn}}" class="card">
+  <view class="heading">员工登录</view>
+  <input placeholder="ERPNext 员工账号" value="{{username}}" bindinput="username"/>
+  <input password placeholder="密码" value="{{password}}" bindinput="password"/>
+  <button bindtap="login" loading="{{busy}}">登录</button>
+</view>
+<block wx:else>
+  <view class="card">
+    <view class="heading">扫码计件</view>
+    <button bindtap="scan">扫描订单或工票二维码</button>
+    <view wx:if="{{order}}">{{order.title}} · {{order.order}} · {{order.status}}</view>
+    <picker wx:if="{{order}}" range="{{order.styles}}" range-key="item" value="{{styleIndex}}" bindchange="selectStyle"><view>款式　{{style.item||'请选择'}} {{style.colour}} {{style.size}}</view></picker>
+    <picker wx:if="{{style}}" range="{{style.operations}}" range-key="name" value="{{operationIndex}}" bindchange="selectOperation"><view>工序　{{operation.name||'请选择'}}</view></picker>
+    <view wx:if="{{operation}}" class="hint">单价 {{operation.rate}} 元 · 剩余 {{operation.remaining}} 件</view>
+    <input wx:if="{{operation}}" type="number" disabled="{{!!order.bundle}}" placeholder="完成数量" value="{{quantity}}" bindinput="quantity"/>
+    <button wx:if="{{operation}}" bindtap="submit" loading="{{busy}}">确认上数</button>
+  </view>
+  <view class="card">
+    <view class="heading">我的计件工资</view>
+    <picker mode="date" fields="month" value="{{month}}" bindchange="selectMonth"><view>{{month}}　选择月份</view></picker>
+    <button bindtap="wages">查询工资</button>
+    <view wx:if="{{wage}}">合计 {{wage.total}} 元</view>
+    <view class="row" wx:for="{{wage.entries}}" wx:key="index">{{item.posting_date}} · {{item.operation_name}} · {{item.quantity}}件 · {{item.amount}}元</view>
+  </view>
+</block>

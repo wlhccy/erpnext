@@ -1,0 +1,206 @@
+{% raw %}
+const opsApi=(method,args)=>api('erpnext.garment.operations.'+method,args);
+const archiveNames=groups.档案.split(' ');
+const reportNames=groups.数据.split(' ');
+const datedViews={'经营分析':'transaction_date','客户分析':'transaction_date','合作工厂分析':'transaction_date','样板分析':'creation','大货分析':'delivery_date','旧待交货看板':'delivery_date','爆款排行':'creation','生产统计':'posting_date','生产质检':'report_date','员工管理':'date_of_joining'};
+function addOptions(){
+ Object.assign(variants,{
+  '客户分析':['客户汇总','订单明细'],'合作工厂分析':['供应商汇总','采购明细'],'爆款排行':['按款号','按颜色','按尺码','下单明细'],
+  '样板分析':['按状态分类','按设计师','按季节','样衣明细'],'旧待交货看板':['全部待交','已超期','七日内到期'],
+  '生产统计':['工序汇总','上数记录','员工产量','每日产量','订单汇总'],'生产质检':['全部检验','已通过','未通过','草稿'],
+  '工资结算':['工资核对','上数记录','核销记录'],'权限管理':['角色列表','用户列表','用户权限'],'系统设置':['公司资料','仓库设置','计量单位'],
+  '库位管理':['库位图','库位清单'],'生产大屏':['全部款式','未开始','生产中','已完成']
+ });
+ for(let n of archiveNames){
+  if(n!=='员工管理')variants[n]=['启用中','已停用','全部'];
+  if(specs[n].d==='Supplier')sides[n]=['Supplier Group','supplier_group','分类'];
+ }
+}
+addOptions();
+layout('User','用户资料',['账号','name:账号 full_name:姓名 user_type:类型 enabled:启用 last_login:最近登录']);
+layout('User Permission','用户权限',['访问范围','user:用户 allow:单据类型 for_value:允许值 applicable_for:适用单据 apply_to_all_doctypes:应用于全部单据']);
+layout('UOM','计量单位',['单位资料','name:单位 enabled:启用 must_be_whole_number:限整数']);
+async function wageData(s){
+ const period=s.month||today().slice(0,7),v=s.variant||0;
+ const end=new Date(Date.UTC(+period.slice(0,4),+period.slice(5),0)).toISOString().slice(0,10);
+ const [entries,employees,orders,links,payments,companies]=await Promise.all([
+  list('Garment Piece Entry','employee garment_order order_style posting_date bundle operation_name piece_rate quantity amount',[['posting_date','between',[period+'-01',end]]]),
+  list('Employee','employee_name company department'),list('Garment Order','company'),
+  list('Garment Wage Allocation','employee company period amount currency payment owner creation',[['period','=',period]]),
+  list('Payment Entry','party company posting_date received_amount paid_to_account_currency docstatus reference_no',[['party_type','=','Employee'],['payment_type','=','Pay'],['docstatus','=',1]]),
+  list('Company','default_currency')
+ ]);
+ const staff=index(employees),ord=index(orders),bank=index(payments),firm=index(companies);
+ const lines=entries.map(r=>({...r,company:ord[r.garment_order]?.company,employee_name:staff[r.employee]?.employee_name,department:staff[r.employee]?.department,period}));
+ const audit=links.map(l=>({...l,name:l.payment,employee_name:staff[l.employee]?.employee_name,state:bank[l.payment]?'已核销':'已取消或无查看权限',posting_date:bank[l.payment]?.posting_date}));
+ const detail=columns('company:公司 employee:编号 employee_name:姓名 department:部门 posting_date:上数日期 garment_order:订单号 order_style:款式 bundle:工票 operation_name:工序 quantity:数量 piece_rate:工价 amount:金额');
+ const extra=make('Payment Entry','新增员工付款')+go('收支管理');
+ if(v===2)return {rows:audit,cols:columns('period:计件月份 company:公司 employee:编号 employee_name:姓名 payment:付款单 posting_date:付款日期 amount:核销金额 currency:币种 state:状态 owner:操作人 creation:核销时间'),d:'Payment Entry',extra};
+ if(v===1)return {rows:lines,cols:detail,d:'Garment Piece Entry',extra};
+ const rows=grouped(lines,['company','employee','employee_name','department','period'],['quantity','amount']);
+ for(let r of rows){
+  r.currency=firm[r.company]?.default_currency;
+  const match=a=>a.company===r.company&&a.employee===r.employee;
+  r.paid=total(audit.filter(a=>match(a)&&bank[a.payment]),'amount');
+  r.balance=+(r.amount-r.paid).toFixed(2);
+  r.state=r.balance<0?'请核查':r.balance===0?'已结清':r.paid?'部分核销':'待核销';
+  r.options=payments.filter(p=>p.party===r.employee&&p.company===r.company&&p.paid_to_account_currency===r.currency&&p.received_amount<=r.balance&&!links.some(l=>l.payment===p.name)).map(p=>({name:p.name,label:p.posting_date+' · '+p.name+' · '+money(p.received_amount)+' '+r.currency}))
+ }
+ return {rows,d:'Garment Piece Entry',cols:columns('period:计件月份 employee:编号 employee_name:姓名 department:部门 company:公司 count:上数次数 quantity:工次 amount:计件应付 paid:已核销 balance:待核销 currency:币种 state:状态'),summary:detail,extra}
+}
+function matchPayment(r){
+ if(!r.options.length)return pop('工资核销','<p>没有符合条件的已提交员工付款单。请先在收支管理核对员工、公司、金额与币种，再登记核销。</p>');
+ launch('核销计件工资','<p>'+esc([r.period,r.company,r.employee_name,r.employee].join(' · '))+'</p><p>待核销 '+money(r.balance)+' '+esc(r.currency)+'</p>'+fieldBox('员工付款单','payment','',r.options,true)+'<p>仅选择该月计件工资的专用付款单。整笔核销，不会发起转账。</p><label><input required type="checkbox">已核对员工、月份和付款用途</label>',async()=>{
+  const result=await opsApi('allocate',{employee:r.employee,payment:canvas.elements.payment.value,period:r.period});
+  return '工资核销记录 '+result
+ })
+}
+async function extendedData(n,s){
+ const v=s.variant||0;
+ if(n==='工资结算')return wageData(s);
+ if(n==='生产大屏'){
+  const all=await floorData();
+  const rows=all.filter(r=>!v||r.phase===variants[n][v]).map(r=>({...r,slow:r.work.filter(w=>w.done<r.quantity).sort((a,b)=>a.done-b.done)[0]?.op||'—',late:r.due&&r.due<today()&&r.remaining>0?'已超期':'',priority:r.is_urgent?'加急':'普通'}));
+  return {rows,cols:columns('garment_order:生产单 item_code:款号 colour:颜色 size:尺码 sewing_group:车缝组 due:交期 late:预警 priority:优先级 quantity:订单件数 cut:裁剪量 completed:各工序最低完成数 remaining:剩余量 slow:最慢工序 progress:进度 phase:生产状态'),d:'Garment Order Style',extra:go('生产进度')+go('生产统计')}
+ }
+ if(n==='权限管理'&&v){
+  const d=v===1?'User':'User Permission',cols=columns(v===1?'name:账号 full_name:名称 user_type:用户类型 enabled:启用 last_login:最近登录':'user:用户 allow:单据类型 for_value:允许值 applicable_for:适用单据');
+  return {d,cols,rows:await list(d,Object.keys(cols).join(' ')),extra:action('角色权限','/app/permission-manager'),add:v===1?'新增用户':'新增用户权限'}
+ }
+ if(n==='系统设置'&&v){
+  const d=v===1?'Warehouse':'UOM',cols=columns(v===1?'name:仓库 company:公司 parent_warehouse:上级仓库 is_group:分组 disabled:停用':'name:计量单位 must_be_whole_number:限整数 enabled:启用');
+  return {d,cols,rows:await list(d,Object.keys(cols).join(' ')),add:v===1?'新增仓库':'新增单位',extra:v===1?go('库位管理'):go('物料档案')}
+ }
+}
+function archiveActions(n,d){
+ if(!archiveNames.includes(n))return '';
+ return make('Data Import','批量导入')+(d==='Supplier'?form('Purchase Order','','采购订单')+go('应付账单'):d==='Employee'?go('工资结算'):d==='Customer'?form('Sales Order','','销售订单')+go('应收账单'):go('物料库存'))
+}
+function reportTools(n,s,summary){
+ const key=datedViews[n];
+ return (key?'<label>'+({delivery_date:'交期',transaction_date:'下单日期',posting_date:'上数日期',report_date:'检验日期',date_of_joining:'入职日期',creation:'创建日期'}[key])+'<input type="date" id="rangeFrom" value="'+esc(s.from)+'"> 至 <input type="date" id="rangeTo" value="'+esc(s.to)+'"></label><button id="rangeMonth">本月</button>':'')+(summary?'<button id="sourceExport">导出原始记录</button>':'')
+}
+function insight(n,rows,cols){
+ let k=['base_grand_total','quantity','total_qty','count','sample_size'].find(key=>key in cols);
+ if(!rows.length||!k||!reportNames.includes(n)&&!['生产统计','生产质检','生产大屏'].includes(n))return '';
+ let primary=['month','customer','supplier','item_code','designer','season','category','employee','operation_name','posting_date','garment_order','name'].find(x=>x in cols);
+ if('name' in cols)primary='name';
+ const highest=[...rows].sort((a,b)=>b[k]-a[k]).slice(0,5);
+ const top=Math.max(1,...highest.map(r=>+r[k]));
+ const multi=k==='base_grand_total'&&new Set(rows.map(r=>r.company)).size>1;
+ if(multi)return '<p class="muted">涉及多家公司，请按公司筛选后查看金额排行。</p>';
+ return '<div class="opTrend"><strong>'+cols[k]+' · 前五项</strong>'+highest.map(r=>'<div><span>'+esc([r[primary],r.colour||r.size||r.sample_status].filter(Boolean).join(' / ')||'未分类')+'</span><progress max="'+top+'" value="'+Math.max(0,+r[k]||0)+'"></progress><b>'+esc(r[k])+'</b></div>').join('')+'</div>'
+}
+
+async function printBatch(d,records){
+ if(!records.length)return pop('批量打印','没有符合条件的二维码。');
+ if(records.length>100)return pop('批量打印','请先筛选至 100 条以内。');
+ const box=$('#batchPrint'),listBox=$('#batchLabels');
+ box.showModal();listBox.textContent='正在生成二维码…';$('#printNow').disabled=true;
+ const labels=[];
+ try{
+  for(let r of records){
+   if(!box.open)return;
+   const src=await api('erpnext.garment.api.qr_image',{doctype:d,name:r.name});
+   const info=d==='Garment Bundle'?[r.order_style,r.bed_number+'床',r.bundle_number+'扎',r.colour,r.size,r.quantity+'件']:[r.order_title,r.status];
+   labels.push('<article><img alt="二维码" src="'+esc(src)+'"><div><b>'+esc(r.name)+'</b><p>'+esc(info.filter(Boolean).join(' · '))+'</p></div></article>')
+  }
+  listBox.innerHTML=labels.join('');
+  await Promise.all([...listBox.querySelectorAll('img')].map(img=>img.decode()));
+  $('#printNow').disabled=false
+ }catch(e){listBox.textContent=e.message}
+}
+async function scanStock(data,warehouse){
+ const code=prompt('扫描商品条码或输入物料编码');if(!code?.trim())return;
+ const name=await opsApi('find_barcode',{code:code.trim()});
+ const item=data.items.find(r=>r.name===name&&!r.disabled);
+ if(!item)return pop('扫码出入库','该商品不属于当前库存分类或已停用。');
+ pop('扫码出入库','<h3>'+esc(item.item_code)+' · '+esc(item.item_name)+'</h3><p>库存单位　'+esc(item.stock_uom)+'</p><div class="bar">'+['入库','出库','调拨'].map(x=>cmd(x,x)).join('')+'</div>');
+ bodyBox.onclick=e=>{let key=e.target.dataset.st;if(key){popup.close();stockEditor(key,data,item,warehouse)}}
+}
+function bindExtras(n,s,data,filtered){
+ const {d,summary}=data;
+ if($('#rangeFrom')){
+  const update=()=>{let from=$('#rangeFrom').value,to=$('#rangeTo').value;if(from&&to&&from>to)return pop('日期范围','开始日期不能晚于结束日期');Object.assign(s,{from,to,p:1});render()};
+  $('#rangeFrom').onchange=$('#rangeTo').onchange=update;
+  $('#rangeMonth').onclick=()=>{$('#rangeFrom').value=today().slice(0,7)+'-01';$('#rangeTo').value=today();update()}
+ }
+ if($('#sourceExport'))$('#sourceExport').onclick=()=>exportRows(filtered().flatMap(r=>r._members),summary);
+ if($('#batchLabelsBtn'))$('#batchLabelsBtn').onclick=()=>printBatch(d,filtered());
+ if($('#locationBatch'))$('#locationBatch').onclick=async()=>{
+  try{
+   const wh=await list('Warehouse','company',[['is_group','=',0],['disabled','=',0]]);
+   launch('批量生成库位',fieldBox('仓库','warehouse',s.side,wh,true)+fieldBox('区域','zone','','text',true)+fieldBox('货架号','shelf','','text',true)+fieldBox('层数','tiers',1,'number',true)+fieldBox('每层列数','slots',1,'number',true)+'<p id="slotTotal"></p>',async()=>{
+    const values=Object.fromEntries(new FormData(canvas));
+    const count=await api('erpnext.garment.locations.generate',values);s.side=values.warehouse;return '已生成 '+count+' 个库位'
+   });
+   const update=()=>$('#slotTotal').textContent='共 '+canvas.elements.tiers.value*canvas.elements.slots.value+' 个库位，每次最多 200 个';
+   canvas.querySelectorAll('input[type=number]').forEach(x=>{x.min=1;x.max=200;x.step=1;x.oninput=update});update()
+  }catch(e){pop('库位管理',esc(e.message))}
+ }
+}
+
+// Table preferences are scoped to the current user, page and tab.
+function viewId(n,s){return JSON.stringify([n,s.tab||0,s.variant||0,s.cutTab||0])}
+function orderedColumns(cols,pref){
+ const keys=Object.keys(cols);
+ const order=[...new Set([...(Array.isArray(pref?.order)?pref.order:[]),...keys])].filter(k=>keys.includes(k));
+ const shown=order.filter(k=>!Array.isArray(pref?.hidden)||!pref.hidden.includes(k));
+ return Object.fromEntries((shown.length?shown:keys).map(k=>[k,cols[k]]))
+}
+function listSort(rows,s,view){
+ const sort=s.sortBy;
+ if(!sort||sort.view!==view)return rows;
+ const collator=new Intl.Collator('zh-CN',{numeric:true,sensitivity:'base'});
+ const missing=v=>v==null||v==='';
+ return rows.sort((a,b)=>{
+  const x=a[sort.key],y=b[sort.key];
+  if(missing(x)||missing(y))return Number(missing(x))-Number(missing(y));
+  const cmp=Number.isFinite(+x)&&Number.isFinite(+y)?Number(x)-Number(y):collator.compare(String(x),String(y));
+  return cmp*sort.direction
+ })
+}
+function tableControls(n,s,all,host,bar,repaint){
+ const view=viewId(n,s),storageKey='garment.grid.'+JSON.stringify([$('.account')?.textContent,view]);
+ let pref={};try{pref=JSON.parse(localStorage.getItem(storageKey)||'{}')||{}}catch{}
+ const visible=orderedColumns(all,pref);
+ const sort=s.sortBy?.view===view?s.sortBy:null;
+ if(sort&&!Object.hasOwn(visible,sort.key))delete s.sortBy;
+ const button=document.createElement('button');button.type='button';button.textContent='列设置';button.className='columnPrefs';
+ bar.append(button);
+ button.onclick=()=>{
+  const keys=Object.keys(orderedColumns(all,{order:pref.order}));
+  const rows=order=>order.map(k=>'<div class="bar" data-col="'+esc(k)+'"><label><input type="checkbox" '+(Object.hasOwn(visible,k)?'checked':'')+'> '+esc(all[k])+'</label><button type="button" class="push" data-dir="-1" aria-label="上移">↑</button><button type="button" data-dir="1" aria-label="下移">↓</button></div>').join('');
+  launch(n+' · 列设置','<div id="columnList">'+rows(keys)+'</div><button type="button" id="columnReset">恢复默认</button>',async()=>{
+   const nodes=[...canvas.querySelectorAll('[data-col]')];
+   const order=nodes.map(x=>x.dataset.col),hidden=nodes.filter(x=>!x.querySelector('input').checked).map(x=>x.dataset.col);
+   if(order.length===hidden.length)throw Error('请至少保留一列');
+   localStorage.setItem(storageKey,JSON.stringify({order,hidden}));
+   if(hidden.includes(s.sortBy?.key))delete s.sortBy
+  });
+  const box=$('#columnList');
+  box.onclick=e=>{const b=e.target.closest('[data-dir]');if(!b)return;const row=b.parentElement;
+   if(+b.dataset.dir<0&&row.previousElementSibling)row.previousElementSibling.before(row);
+   else if(+b.dataset.dir>0&&row.nextElementSibling)row.nextElementSibling.after(row);
+   unsaved=true
+  };
+  $('#columnReset').onclick=()=>{box.innerHTML=rows(Object.keys(all));box.querySelectorAll('input').forEach(x=>x.checked=true);unsaved=true}
+ };
+ function heads(){
+  const table=host.querySelector('table');if(!table)return;
+  const keys=Object.keys(visible),cells=[...table.querySelectorAll('thead th')];
+  const offset=cells.length-keys.length-1;
+  keys.forEach((key,i)=>{
+   if(['main_photo','image','photo'].includes(key))return;
+   const th=cells[i+offset];if(!th)return;
+   const active=s.sortBy?.view===view&&s.sortBy.key===key?s.sortBy.direction:0;
+   th.setAttribute('aria-sort',active===1?'ascending':active===-1?'descending':'none');
+   const btn=document.createElement('button');btn.type='button';btn.className='sortControl';btn.textContent=visible[key]+(active===1?' ↑':active===-1?' ↓':' ↕');
+   btn.onclick=()=>{s.sortBy=active===-1?null:{view,key,direction:active===1?-1:1};s.p=1;repaint()};
+   th.replaceChildren(btn)
+  })
+ }
+ return {visible,heads,sort:rows=>listSort(rows,s,view)}
+}
+
+{% endraw %}

@@ -1,0 +1,309 @@
+{% raw %}
+const studioNames=['样衣管理','样衣成本','借样管理','报价管理','工序模版','款式工价'];
+const masterType='Garment Style Master',rateType='Garment Operation Template',lineType='Garment Order Style';
+const rpc=(key,params)=>api('erpnext.garment.studio.'+key,params);
+const str=v=>String(v??'').trim(),money=v=>Number(v||0).toFixed(2);
+const optionList=(rows,val='')=>'<option value="">请选择</option>'+rows.map(r=>{let a=r.name??r;return '<option value="'+esc(a)+'" '+(val===a?'selected':'')+'>'+esc(r.label||a)+'</option>'}).join('');
+const cmd=(key,label,cl='primary')=>'<button type="button" class="'+cl+'" data-st="'+key+'">'+label+'</button>';
+const sheetOf=o=>JSON.parse(o.sample_sheet||'{}');
+function costOf(sheet){
+ const costs={main:0,trim:0,second:0,fixed:0,fee:Number(sheet.fee||0)};
+ for(let r of sheet.materials||[]){let k=r.kind==='辅料'?'trim':r.kind==='二次工艺'?'second':'main';costs[k]+=Number(r.price||0)*Number(r.usage||0)}
+ for(let r of sheet.fixed||[])costs.fixed+=Number(r.price||0);
+ return {...costs,estimated:Object.values(costs).reduce((a,b)=>a+b,0)}
+}
+const modal=$('#studioModal'), canvas=$('#studioCanvas');
+let pending=false,unsaved=false;
+function closeStudio(){
+ if(pending||unsaved&&!confirm('还有未保存的修改，确定关闭？'))return;
+ modal.close();canvas.innerHTML='';unsaved=false
+}
+modal.oncancel=e=>{e.preventDefault();closeStudio()};
+$('#studioClose').onclick=closeStudio;
+function launch(title,html,save,wide=false){
+ $('#studioTitle').textContent=title;modal.classList.toggle('wide',wide);canvas.innerHTML=html;$('#studioError').textContent='';modal.showModal();modal.scrollTop=0;
+ unsaved=false;canvas.oninput=()=>unsaved=true;
+ $('#studioSave').onclick=async()=>{
+  if(pending||!canvas.reportValidity())return;
+  pending=true;$('#studioSave').disabled=true;$('#studioError').textContent='';
+  try{let msg=await save();unsaved=false;modal.close();canvas.innerHTML='';await render();if(msg)pop('保存结果',esc(msg))}
+  catch(e){$('#studioError').textContent=e.message}
+  finally{pending=false;$('#studioSave').disabled=false}
+ }
+}
+canvas.onsubmit=e=>e.preventDefault();
+function fieldBox(label,key,val='',type='text',req=false){
+ const base=' name="'+key+'" '+(req?'required':'');
+ return '<label><span>'+(req?'<i>*</i> ':'')+label+'</span>'+(Array.isArray(type)?'<select'+base+'>'+optionList(type,val)+'</select>':'<input'+base+' type="'+type+'" placeholder="请输入'+label+'" value="'+esc(val)+'" '+(type==='number'?'step="any" min="0"':'')+'>')+'</label>'
+}
+function rowsEditor(host,fields,rows,defaults={},label='＋ 添加一行数据'){
+ const root=canvas.querySelector(host);
+ root.innerHTML='<div class="scroll"><table><thead><tr><th>序号</th>'+fields.map(([,l])=>'<th>'+esc(l)+'</th>').join('')+'<th>操作</th></tr></thead><tbody></tbody></table></div><button type="button" class="recordLink addLine">'+label+'</button>';
+ const body=root.querySelector('tbody');
+ function append(row={}){
+  const el=document.createElement('tr');
+  el.innerHTML='<td></td>'+fields.map(([k,l,type])=>{
+   let value=row[k]??defaults[k]??'',a=' aria-label="'+esc(l)+'" data-col="'+k+'"';
+   return '<td>'+(Array.isArray(type)?'<select'+a+'>'+optionList(type,value)+'</select>':'<input'+a+' type="'+(type||'text')+'" '+(type==='checkbox'?(value?'checked':''):'value="'+esc(value)+'"')+(type==='number'?' min="0" step="any"':'')+'>')+'</td>'
+  }).join('')+'<td><button type="button" class="recordLink">删除</button></td>';
+  body.append(el);el.querySelector('button').onclick=()=>{el.remove();root.dispatchEvent(new Event('input',{bubbles:true}))}
+ }
+ rows.forEach(append);root.querySelector('.addLine').onclick=()=>{append();unsaved=true};
+ return {append,replace:items=>{body.innerHTML='';items.forEach(append);root.dispatchEvent(new Event('input',{bubbles:true}))},read:()=>[...body.rows].map(row=>Object.fromEntries([...row.querySelectorAll('[data-col]')].map(el=>[el.dataset.col,el.type==='checkbox'?+el.checked:el.value.trim()])))}
+}
+function operationTable(rows,templates){
+ let fieldDefs=[['stage','分组',['车缝工序','尾整工序']],['operation_name','工序名称'],['piece_rate','工序单价','number'],['owner_name','负责人'],['op_note','备注'],['open_rate','开放单价','checkbox']];
+ $('#rateBox').innerHTML='<div class="bar"><select id="sourceTemplate" aria-label="选择模板">'+optionList(templates)+'</select>'+cmd('loadRate','选择模板')+cmd('pasteRate','粘贴表格','')+cmd('exportRate','导出工序','')+'<b class="push" id="rateSum"></b></div><div id="opGrid"></div>';
+ const grid=rowsEditor('#opGrid',fieldDefs,rows,{stage:'车缝工序'});
+ const read=()=>grid.read().filter(r=>r.operation_name||r.piece_rate!=='');
+ const sync=()=>$('#rateSum').textContent='工序总价：¥'+money(total(read(),'piece_rate'));
+ $('#opGrid').oninput=sync;sync();
+ const load=canvas.querySelector('[data-st=loadRate]');
+ load.onclick=async()=>{let name=$('#sourceTemplate').value;if(!name)return;if(read().length&&!confirm('替换当前工序？保存后生效。'))return;
+  load.disabled=true;try{let tpl=await getDoc(rateType,name);grid.replace(tpl.operations);if(canvas.elements.operation_template)canvas.elements.operation_template.value=name}catch(e){$('#studioError').textContent=e.message}finally{load.disabled=false}};
+ canvas.querySelector('[data-st=exportRate]').onclick=()=>exportRows(read(),Object.fromEntries(fieldDefs.map(([k,l])=>[k,l])));
+ canvas.querySelector('[data-st=pasteRate]').onclick=()=>{
+  pop('从 Excel 粘贴工序','<p>依次复制两列，第一列为工序名称，第二列为单价。</p><textarea id="copyOps" rows="8"></textarea>'+cmd('applyPaste','追加工序'));
+  bodyBox.querySelector('button').onclick=()=>{const lines=$('#copyOps').value.trim().split(/\r?\n/).map(l=>l.split('\t')).filter(([name])=>name!=='工序名称');if(lines.some(([a,b])=>!a||!b||!Number.isFinite(+b)||+b<0))return alert('请检查名称和单价');lines.forEach(([operation_name,piece_rate])=>grid.append({operation_name,piece_rate}));unsaved=true;sync();popup.close()}
+ };
+ return read
+}
+async function editRates(row,templates,isLine=false){
+ const doc=row?await getDoc(isLine?lineType:rateType,row.name):{};
+ if(isLine&&!(await api('erpnext.garment.details.editable',{doctype:lineType,name:row.name})).includes('operations')){openRecord({type:lineType,name:row.name});return}
+ launch(isLine?'编辑工序':row?'编辑模版':'新增模版','<div class="studioFields">'+fieldBox(isLine?'款号':'模版名称','title',doc.template_name||doc.item_code||'','text',true)+'</div><h3>工序表</h3><div id="rateBox"></div>',async()=>{
+  await rpc('save_rates',{name:!isLine&&doc.name||null,style:isLine?doc.name:null,title:canvas.elements.namedItem('title').value,modified:doc.modified,rows:read()})
+ },true);
+ if(row)canvas.elements.namedItem('title').readOnly=true;
+ const read=operationTable(doc.operations||[{}],templates)
+}
+async function syncDialog(template,rows){
+ let candidates=rows.filter(r=>r.status==='待投产'&&!r.locked);
+ const doc=await getDoc(rateType,template.name);
+ launch('批量同步 · '+template.name,'<p>只列出待投产且没有有效采购申请的款式。同步会替换所选款式的工序和单价。</p>'+candidates.map((r,i)=>'<p><label><input type="checkbox" data-sync="'+i+'"> '+esc([r.garment_order,r.item_code,r.colour,r.size].filter(Boolean).join(' / '))+'</label></p>').join('')+(!candidates.length?blank('暂无可同步的款式'):''),async()=>{
+  let targets=Object.fromEntries([...canvas.querySelectorAll('[data-sync]:checked')].map(el=>{let r=candidates[el.dataset.sync];return [r.name,r.modified]}));if(!Object.keys(targets).length)throw Error('请勾选需要同步的款式');await rpc('sync_rates',{template:doc.name,modified:doc.modified,targets})
+ })
+}
+async function sampleEditor(r,templates){
+ const [doc,items,clients,boms,companies]=await Promise.all([r?getDoc(masterType,r.name):{},list('Item','item_name',[['disabled','=',0]]),list('Customer','customer_name'),list('BOM','item',[['docstatus','=',1],['is_active','=',1]]),list('Company','name')]);
+ let sh=sheetOf(doc),file=null,attachments=[];
+ const original=doc.operation_template?await getDoc(rateType,doc.operation_template):null;
+ let names=['基础信息','物料详情','物料备注','成衣尺寸','生产要求','固定成本','工序表','其他文件'];
+ const box=(i,html)=>'<section class="studioSec" id="part'+i+'"><h3>'+names[i]+'</h3>'+html+'</section>';
+ const fld=(l,k,t='text',req=false)=>fieldBox(l,k,doc[k]??sh[k]??'',t,req);
+ const head='<div class="stickyNav">'+names.map((name,i)=>'<button type="button" data-scroll="'+i+'">'+name+'</button>').join('')+'</div>';
+ const base='<div class="sampleHead"><label id="photoDrop"><input hidden type="file" accept="image/png,image/jpeg,image/webp"><span>样衣图片<br>点击上传或拖入图片</span><img alt="" id="samplePreview"></label><div class="studioFields">'+fld('款号','item_code',items,true)+fld('款名','style_name','text',true)+fieldBox('公司','company',doc.company||defaultCompany,companies,true)+fld('预计出版时间','due','date')+fld('颜色','colour','text',true)+fld('尺码','size_range','text',true)+fld('客户','client',clients)+fld('客户款号','client_style')+fld('SKC','skc')+fieldBox('状态','sample_status',doc.sample_status||'设计中',['设计中','打样中','待确认','可生产','停用'],true)+fld('设计师','designer')+fld('品牌','brand')+fld('分类','category')+fld('季节','season')+fld('跟单员','merchandiser')+fld('纸样师','pattern')+fld('零售价','retail','number')+fld('物料清单','bom_no',boms)+fld('默认工序模板','operation_template',templates)+fld('单件加工费','fee','number')+cmd('sumFee','填充工序总价','recordLink')+'<b id="estimate"></b></div></div>';
+ launch(r?'编辑样衣':'新增样衣',head+box(0,base)+box(1,'<div id="mats"></div>')+box(2,'<textarea name="fabric" placeholder="物料备注">'+esc(doc.fabric)+'</textarea>')+box(3,'<div id="sizes"></div>')+box(4,'<textarea name="tech_pack" placeholder="生产要求">'+esc(doc.tech_pack)+'</textarea><textarea name="sample_notes" placeholder="打样记录">'+esc(doc.sample_notes)+'</textarea>')+box(5,'<div id="fixed"></div>')+box(6,'<div id="rateBox"></div>')+box(7,'<input type="file" id="otherFiles" multiple><div id="pastFiles"></div>'),async()=>{
+  const values=Object.fromEntries(new FormData(canvas));let operations=readOps();
+  const selected=values.operation_template?await getDoc(rateType,values.operation_template):null;
+  const keys=['operation_name','piece_rate','stage','owner_name','op_note','open_rate'];
+  const equal=selected&&JSON.stringify(selected.operations.map(x=>keys.map(k=>String(x[k]??(k==='stage'?'车缝工序':'')))))===JSON.stringify(operations.map(x=>keys.map(k=>String(x[k]??''))));
+  if(selected&&!operations.length)operations=selected.operations;
+  const sheet={...readSheet(),operations,save_template:!!selected&&!equal&&readOps().length>0};
+  for(let k of ['due','merchandiser','pattern','retail'])sheet[k]=values[k];
+  if(sheet.save_template&&!confirm('当前工序与所选模板不同，保存为此样衣独立的工序模板？'))throw Error('已取消保存');
+  const name=await rpc('save_sample',{values,sheet,name:doc.name,modified:doc.modified});
+  const failed=[];
+  for(let photo of [file,...attachments].filter(Boolean)){
+   try{const fd=new FormData();fd.append('file',photo);fd.append('is_private','1');fd.append('doctype',masterType);fd.append('docname',name);
+    const result=await fetch('/api/method/upload_file',{method:'POST',headers:{'X-Frappe-CSRF-Token':csrf},body:fd});if(!result.ok)throw Error();
+    if(photo===file)await api('frappe.client.set_value',{doctype:masterType,name,fieldname:'main_photo',value:(await result.json()).message.file_url})
+   }catch{failed.push(photo.name)}
+  }
+  if(failed.length)return '样衣已保存，以下文件未上传成功：'+failed.join('、')
+ },true);
+ const el=canvas.elements;
+ if(r){el.item_code.disabled=true;el.company.disabled=true}
+ el.item_code.onchange=()=>{let it=items.find(o=>o.name===el.item_code.value);if(it&&!el.style_name.value)el.style_name.value=it.item_name};
+ canvas.querySelectorAll('[data-scroll]').forEach(b=>b.onclick=()=>$('#part'+b.dataset.scroll).scrollIntoView({block:'start'}));
+ const mats=rowsEditor('#mats',[['kind','类型',['主料','里布','辅料','二次工艺']],['name','物料名称'],['part','使用部位'],['spec','规格'],['unit','单位'],['usage','单件用量','number'],['price','单价','number'],['supplier','供应商名称']],sh.materials||[],{kind:'主料'},'＋ 新增物料');
+ const size=rowsEditor('#sizes',[['size','尺码'],['part','部位'],['measurement','尺寸（cm）','number'],['tolerance','允许误差'],['note','备注']],sh.sizes||[]);
+ const fixed=rowsEditor('#fixed',[['name','成本名称'],['price','成本金额','number']],sh.fixed||[]);
+ const readOps=operationTable(sh.operations?.length?sh.operations:original?.operations||[],templates);
+ const readSheet=()=>({materials:mats.read(),sizes:size.read(),fixed:fixed.read(),fee:el.fee.value});
+ const calc=()=>$('#estimate').textContent='预计单件成本：¥'+money(costOf(readSheet()).estimated);
+ canvas.oninput=()=>{unsaved=true;calc()};calc();
+ canvas.querySelector('[data-st=sumFee]').onclick=()=>{el.fee.value=money(total(readOps(),'piece_rate'));unsaved=true;calc()};
+ el.operation_template.onchange=()=>{if(el.operation_template.value){$('#sourceTemplate').value=el.operation_template.value;canvas.querySelector('[data-st=loadRate]').click()}};
+ let drop=$('#photoDrop');function preview(img){if(!img||!/^image\/(png|jpeg|webp)$/.test(img.type))return;file=img;unsaved=true;$('#samplePreview').src=URL.createObjectURL(file)}
+ if(/^\/(private\/)?files\//.test(doc.main_photo))$('#samplePreview').src=doc.main_photo;
+ drop.ondragover=e=>e.preventDefault();drop.ondrop=e=>{e.preventDefault();preview(e.dataTransfer.files[0])};drop.querySelector('input').onchange=e=>preview(e.target.files[0]);
+ $('#otherFiles').onchange=e=>attachments=[...e.target.files];
+ if(r){let holder=$('#pastFiles');list('File','file_url file_name',[['attached_to_doctype','=',masterType],['attached_to_name','=',r.name]]).then(files=>holder.innerHTML=files.filter(o=>/^\/(private\/)?files\//.test(o.file_url)).map(o=>'<p><a target="_blank" rel="noopener" href="'+esc(o.file_url)+'">'+esc(o.file_name)+'</a></p>').join('')).catch(()=>holder.textContent='附件暂不可用')}
+}
+async function inventoryDialog(kind,styles,record){
+ const [warehouses,customers]=await Promise.all([list('Warehouse','company',[['is_group','=',0],['disabled','=',0]]),kind==='借取'?list('Customer','customer_name'):[]]);
+ const loan=['归还','丢样'].includes(kind),locked=loan||kind==='盘点'||kind==='借取'&&!!record?.warehouse;
+ const ids=[...new Set(styles.map(r=>r.style||r.name))];
+ if(!ids.length)return pop('样衣库','请先选择样衣');
+ launch(kind+' · 样衣库','<p>'+ids.map(esc).join('、')+'</p><div class="studioFields">'+fieldBox('仓库','warehouse',record?.warehouse||'',warehouses,true)+(kind==='调拨'?fieldBox('调入仓','destination','',warehouses,true):'')+(kind==='借取'?fieldBox('客户','customer','',customers,true)+fieldBox('应还日期','due_date','','date',true):'')+fieldBox(kind==='盘点'?'实盘数':'每款数量','qty',loan?record.outstanding:kind==='盘点'?record.balance:1,'number',true)+fieldBox('备注','note')+'</div>',async()=>{
+  let args=Object.fromEntries(new FormData(canvas));await rpc('move',{...args,styles:ids,warehouse:locked?record.warehouse:args.warehouse,movement:kind,ref_no:loan?record.name:null,expected:record?.balance})
+ });
+ canvas.elements.warehouse.disabled=locked;canvas.elements.qty.min=kind==='盘点'?0:1;canvas.elements.qty.step=1;
+ if(loan)canvas.elements.qty.max=record.outstanding;
+ if(kind==='借取'){canvas.elements.qty.max=Math.min(...styles.map(r=>r.balance));canvas.elements.due_date.min=today()}
+}
+async function quoteEditor(samples){
+ const clients=await list('Customer','customer_name');
+ launch('新增报价单','<div class="studioFields">'+fieldBox('客户','customer','',clients,true)+fieldBox('公司','company',defaultCompany,await list('Company','name'),true)+fieldBox('有效期','valid_till','','date',true)+fieldBox('备注','remarks')+'</div><h3>报价明细</h3><div id="quoteLines"></div><b id="quoteTotal"></b>',async()=>{
+  const values=Object.fromEntries(new FormData(canvas)),items=lines.read();
+  if(values.valid_till<today())throw Error('有效期不能早于今天');
+  if(!items.length||items.some(r=>!r.item_code||!(+r.qty>0)||!r.rate))throw Error('请填写款号、数量和单件报价');
+  const saved=await api('frappe.client.insert',{doc:{doctype:'Quotation',quotation_to:'Customer',party_name:values.customer,company:values.company,transaction_date:today(),valid_till:values.valid_till,terms:values.remarks,items}});
+  return '报价草稿 '+saved.name+' 已保存'
+ },true);
+ const lines=rowsEditor('#quoteLines',[['item_code','款号',samples.map(r=>r.item_code)],['qty','数量','number'],['rate','单件报价','number']],[{qty:1}],{qty:1});
+ $('#quoteLines').oninput=()=>$('#quoteTotal').textContent='未税合计：'+money(lines.read().reduce((sum,r)=>sum+Number(r.qty)*Number(r.rate),0))
+}
+const movementType='Garment Sample Movement';
+layout(movementType,'样衣流水',['库存记录','style:样衣 warehouse:仓库 movement:业务类型 qty:数量 balance:结存 customer:客户 due_date:应还日期 ref_no:关联记录 note:备注 creation:时间 owner:操作人']);
+async function studioData(n,s){
+ const tpl=n==='工序模版',price=n==='款式工价',loan=n==='借样管理',quote=n==='报价管理',cost=n==='样衣成本';
+ const [samples,templates]=await Promise.all([list(masterType,'item_code style_name skc main_photo client client_style designer brand season category sample_status colour size_range bom_no operation_template sample_cost sample_sheet company'),list(rateType,'template_name modified')]);
+ const profile=index(samples),lookup=Object.fromEntries(samples.map(r=>[r.item_code,r]));
+ let rows=samples,kind=masterType,cols=columns('main_photo:图片 item_code:款号 style_name:款名 skc:SKC client:客户 designer:设计师 colour:颜色 size_range:尺码 brand:品牌 category:分类 sample_status:状态'),targets=[];
+ if(tpl||price){
+  const [orders,styles,metrics]=await Promise.all([list('Garment Order','status material_request'),list(lineType,'garment_order item_code colour size modified operation_template'),api('erpnext.garment.locations.style_metrics',{include_progress:0})]);
+  const map=index(orders);
+  targets=styles.map(r=>({...r,skc:lookup[r.item_code]?.skc||[r.item_code,r.colour].filter(Boolean).join('-'),main_photo:lookup[r.item_code]?.main_photo,rate:metrics[r.name]?.rate,status:map[r.garment_order]?.status,locked:!!map[r.garment_order]?.material_request}));
+  rows=tpl?templates:targets;kind=tpl?rateType:lineType;cols=tpl?columns('template_name:模版名称 modified:更新时间'):columns('main_photo:图片 item_code:款号 skc:SKC garment_order:订单号 colour:颜色 size:尺码 operation_template:工序模版 status:投产状态 rate:工序总价')
+ }else if(cost){
+  const boms=index(await list('BOM','raw_material_cost operating_cost total_cost quantity currency'));
+  rows=samples.map(r=>{const b=boms[r.bom_no],sheet=sheetOf(r);let costs=r.sample_sheet?costOf(sheet):b?{main:b.raw_material_cost/b.quantity,fee:b.operating_cost/b.quantity,estimated:b.total_cost/b.quantity}:{};return {...r,...Object.fromEntries(Object.entries(costs).map(([k,v])=>[k,money(v)])),source:r.sample_sheet?'样衣工艺单':b?'BOM（材料合计）':'未设置'}});
+  cols=columns('main_photo:图片 item_code:款号 colour:颜色 size_range:尺码 designer:设计师 client:客户 main:面料总成本 trim:辅料总成本 second:二次工艺成本 fixed:固定成本 fee:单件加工费 estimated:预计单件成本 source:成本来源')
+ }else if(loan){
+  let moves=await list(movementType,'style warehouse movement qty balance customer ref_no due_date creation note owner');
+  moves=moves.map(r=>({...r,item_code:profile[r.style]?.item_code||r.style,designer:profile[r.style]?.designer,brand:profile[r.style]?.brand,client:r.customer||profile[r.style]?.client,main_photo:profile[r.style]?.main_photo}));
+  const latest=new Map(),settled=new Map();
+  for(let r of moves){latest.set(JSON.stringify([r.style,r.warehouse]),r);if(['归还','丢样'].includes(r.movement))settled.set(r.ref_no,(settled.get(r.ref_no)||0)+r.qty)}
+  if(!s.tab){
+   rows=[...latest.values()].map(r=>({...r,name:r.style}));rows.push(...samples.filter(r=>!rows.some(x=>x.style===r.name)).map(r=>({...r,style:r.name,balance:0,warehouse:''})));
+   cols=columns('main_photo:图片 item_code:款号 designer:设计师 brand:品牌 warehouse:仓库 balance:可借数量')
+  }else{
+   let wanted=['','借取','归还','丢样','入库','出库','盘点','调出 调入'][s.tab];
+   rows=moves.filter(r=>wanted.split(' ').includes(r.movement)).reverse().map(r=>({...r,outstanding:r.qty-(settled.get(r.name)||0)}));
+   kind=movementType;cols=columns('item_code:款号 warehouse:仓库 movement:类型 qty:数量 balance:结存 customer:客户 '+(s.tab===1?'due_date:应还日期 outstanding:未还数量 ':'')+'creation:操作时间 owner:经办人 note:备注');
+   if([1,2].includes(s.tab)){
+    const old=await list('Garment Sample Loan','style customer quantity due_date returned_on loan_date');
+    rows.push(...old.filter(x=>s.tab===1||x.returned_on).map(x=>({...x,legacy:true,item_code:profile[x.style]?.item_code||x.style,client:x.customer,qty:x.quantity,creation:s.tab===1?x.loan_date:x.returned_on,movement:s.tab===1?'历史借取':'历史归还',outstanding:x.returned_on?0:x.quantity})))
+   }
+  }
+  if(s.tab===1){
+   for(let r of rows)r.loan_state=r.outstanding<=0?'已结清':r.due_date&&r.due_date<today()?'已逾期':'借出中';
+   cols.loan_state='借样状态'
+  }
+ }else if(quote){
+  const docs=await api('erpnext.garment.studio.quotes');
+  rows=docs.map(r=>({...r,client:r.party_name,quote_state:r.valid_till&&r.valid_till<today()?'已过期':r.docstatus?'已提交':'草稿',main_photo:lookup[r.item_code]?.main_photo,month:r.transaction_date.slice(0,7)}));kind='Quotation';
+  cols=columns('name:报价单号 valid_till:有效期 quote_state:状态 main_photo:图片 item_code:款号 rate:单件报价 qty:数量 amount:最终报价 tax:整单税额 grand_total:整单含税总价 currency:币种 client:客户 owner:报价人 transaction_date:报价时间 terms:备注')
+ }
+ return {rows,kind,templates,targets,samples,cols}
+}
+async function studioPage(n,s,id){
+ const {rows,kind,templates,targets,samples,cols:allCols}=await studioData(n,s);
+ if(id!==version)return;
+ const tpl=n==='工序模版',price=n==='款式工价',loan=n==='借样管理',quote=n==='报价管理',cost=n==='样衣成本',sample=n==='样衣管理';
+ const q=s.q, tabs=['样衣库','借取记录','归还记录','丢样记录','入库记录','出库记录','盘点记录','调拨记录'];
+ const inp=(k,l,p='搜索'+l,t='text')=>'<label>'+l+'<input type="'+t+'" data-query="'+k+'" placeholder="'+p+'" value="'+esc(q[k])+'"></label>';
+ const search=tpl?inp('template_name','模版名称'):price?inp('item_code','款号')+inp('skc','SKC'):quote?'<label>报价类型<select><option>客户报价</option></select></label>'+inp('client','客户')+inp('owner','报价人')+inp('item_code','款号')+cmd('multi','批量搜索','recordLink')+inp('month','报价月份','','month')+inp('quote_state','状态'):loan?inp('item_code','款号')+inp('designer','设计师')+inp('client','客户')+inp('brand','品牌')+(s.tab===1?inp('loan_state','借样状态','已逾期 / 借出中'):''):cost?inp('item_code','款号')+inp('client','客户')+inp('designer','设计师'):inp('item_code','款号','搜索款号/客户款号')+cmd('multi','批量搜索','recordLink')+inp('style_name','款名')+inp('skc','SKC')+inp('client','客户')+inp('designer','设计师')+cmd('more',s.more?'收起':'展开更多','recordLink')+(s.more?inp('brand','品牌')+inp('category','分类')+inp('sample_status','状态')+inp('colour','颜色')+inp('size_range','尺码'):'');
+ const buttons=tpl?cmd('newTpl','新增模版')+cmd('export','导出模版清单',''):loan?!s.tab?cmd('stock','新增样衣待入库')+cmd('flow','流程样衣待入库')+cmd('borrow','批量借样'):cmd('export','导出记录'):quote?cmd('quote','新增报价单')+cmd('export','导出报价单'):sample?cmd('new','新增样衣')+make('Item','新增款号')+cmd('moreOps','更多 ⌄')+make('Data Import','导入')+cmd('export','导出')+cmd('settings','样衣模块设置','')+form('Customize Form','','自定义字段设置')+cmd('cats','分类管理',''):cost?cmd('export','导出成本'):cmd('export','导出款式工价','');
+ page.className='work studioPage';
+ page.innerHTML='<section class="panel"><div class="fline">'+search+cmd('reset','重置','recordLink')+'</div>'+(loan?'<div class="sub">'+tabs.map((t,i)=>cmd('tab'+i,t,(s.tab||0)===i?'on':'')).join('')+'</div>':'')+'<div class="toolbar">'+buttons+'<div class="pages" id="studioPager"></div>'+(sample||price?cmd('view',s.cards?'列表视图':'卡片视图',''):'')+cmd('refresh','↻','round')+'</div><div id="studioRows"></div></section>';
+ const prefs=tableControls(n,s,allCols,$('#studioRows'),page.querySelector('.toolbar'),paint),cols=prefs.visible;
+ const checked=new Map(),rowId=r=>JSON.stringify([r.style,r.warehouse]);
+ let filtered,part;
+ function paint(){
+  filtered=rows.filter(r=>Object.entries(q).every(([k,val])=>!val||String(r[k]??'').toLowerCase().includes(val.toLowerCase())||k==='item_code'&&String(r.client_style||'').includes(val))&&(!s.multi?.length||s.multi.includes(r.item_code)||s.multi.includes(r.client_style)));
+  prefs.sort(filtered);
+  if(loan&&!s.tab){
+   const allowed=new Set(filtered.filter(r=>r.warehouse&&r.balance>0).map(rowId));
+   for(const k of checked.keys())if(!allowed.has(k))checked.delete(k)
+  }
+  let max=Math.max(1,Math.ceil(filtered.length/s.size));s.p=Math.min(Math.max(s.p,1),max);part=filtered.slice((s.p-1)*s.size,s.p*s.size);
+  if(quote||cost||loan&&s.tab===1){
+   let info=$('#studioInfo');
+   if(!info){info=document.createElement('div');info.id='studioInfo';info.style.cssText='padding:12px 16px;background:#f5f9ff;color:#337ecc';$('#studioRows').before(info)}
+   info.textContent=quote?quoteTotals(filtered):cost?'成本已设置 '+filtered.filter(r=>r.source!=='未设置').length+' 款　未设置 '+filtered.filter(r=>r.source==='未设置').length+' 款':'未还 '+total(filtered,'outstanding')+' 件　逾期未还 '+total(filtered.filter(r=>r.loan_state==='已逾期'),'outstanding')+' 件'
+  }
+  $('#studioPager').innerHTML=(s.multi?.length?cmd('multi','批量筛选 '+s.multi.length+' 款','recordLink'):'')+'共 '+filtered.length+' 条 <select id="studioSize">'+[12,24,48,100].map(x=>'<option value="'+x+'" '+(s.size===x?'selected':'')+'>'+x+'条/页</option>').join('')+'</select>'+cmd('prev','‹','')+cmd('page',s.p+' / '+max,'active')+cmd('next','›','')+'前往 <input id="studioJump" type="number" min="1" max="'+max+'" value="'+s.p+'"> 页';
+  $('#studioSize').onchange=e=>{s.p=1;s.size=+e.target.value;paint()};$('#studioJump').onchange=e=>{s.p=Math.trunc(+e.target.value)||1;paint()};
+  const ops=(r,i)=>{
+   const link=(a,l)=>cmd(a+':'+i,l,'recordLink');
+   if(tpl)return link('sync','批量同步')+link('tpl','编辑')+link('delete','删除');
+   if(price)return link('lineSync','工序同步')+link('line',r.status==='待投产'&&!r.locked?'编辑工序':'查看工序')+link('download','导出工序');
+   if(loan&&!s.tab)return link('入库','入库')+(r.warehouse?(r.balance>0?link('借取','借样')+link('出库','出库')+link('调拨','调拨'):'')+link('盘点','盘点'):'');
+   if(loan&&s.tab===1&&r.outstanding&&!r.legacy)return link('归还','归还')+link('丢样','丢样');
+   if(quote)return recordButton(kind,r.name,'详情')+action('查看原单',url(kind,r.name));
+   return recordButton(r.legacy?'Garment Sample Loan':kind,r.name,'详情')+(sample||cost?link('edit','编辑'):'')
+  };
+  const select=loan&&!s.tab;
+  let html='<div class="scroll"><table><thead><tr>'+(select?'<th><input type="checkbox" id="studioAll"> 本页全选</th>':'')+Object.values(cols).map(l=>'<th>'+l+'</th>').join('')+'<th>操作</th></tr></thead><tbody>'+part.map((r,i)=>'<tr>'+(select?'<td><input type="checkbox" data-sel="'+i+'" '+(checked.has(rowId(r))?'checked ':'')+(!r.warehouse||r.balance<=0?'disabled':'')+'></td>':'')+Object.keys(cols).map(k=>'<td>'+cell(k,r[k])+'</td>').join('')+'<td>'+ops(r,i)+'</td></tr>').join('')+'</tbody></table></div>';
+  if((sample||price)&&s.cards)html='<div class="patternGrid">'+part.map((r,i)=>'<article><button class="patternPic" data-record="'+kind+'" data-name="'+esc(r.name)+'">'+(r.main_photo?cell('photo',r.main_photo):icon(icons[1]))+'</button><div class="patternText"><strong>'+esc(r.item_code)+'</strong><div>'+esc(price?[r.garment_order,r.colour,r.size].filter(Boolean).join(' · '):r.style_name)+'</div><p>'+(price?'工序总价：<b>¥'+money(r.rate)+'</b>':esc([r.colour,r.size_range,r.sample_status].filter(Boolean).join(' · ')))+'</p></div><footer>'+ops(r,i)+'</footer></article>').join('')+'</div>';
+  $('#studioRows').innerHTML=html+(part.length?'':blank('暂无数据'));
+  prefs.heads();
+  if($('#studioAll')){
+   const boxes=[...page.querySelectorAll('[data-sel]:enabled')],all=$('#studioAll');
+   function update(){
+    for(const box of boxes){const r=part[+box.dataset.sel];if(box.checked)checked.set(rowId(r),r);else checked.delete(rowId(r))}
+    all.disabled=!boxes.length;all.checked=!!boxes.length&&boxes.every(x=>x.checked);all.indeterminate=!all.checked&&boxes.some(x=>x.checked);
+    const borrow=page.querySelector('[data-st="borrow"]');borrow.textContent='批量借样（'+checked.size+'）';borrow.disabled=!checked.size
+   }
+   all.onchange=()=>{boxes.forEach(x=>x.checked=all.checked);update()};
+   boxes.forEach(x=>x.onchange=update);update()
+  }
+ }
+ page.querySelectorAll('[data-query]').forEach(el=>el.oninput=()=>{s.q[el.dataset.query]=el.value.trim();s.p=1;paint()});
+ page.onclick=async e=>{
+  if(version!==id)return;
+  let btn=e.target.closest('[data-st]');if(!btn)return;
+  const [action,num]=btn.dataset.st.split(':'),r=part[+num];
+  try{
+   if(action==='prev'||action==='next'){s.p+=action==='prev'?-1:1;paint()}
+   if(action==='view'){s.cards=!s.cards;render()}
+   if(action==='reset'){s.sortBy=null;s.multi=[];s.q={};s.p=1;render()}
+   if(action==='refresh')render();
+   if(action.startsWith('tab')){delete s.q.loan_state;s.tab=+action.slice(3);s.p=1;render()}
+   if(action==='more'){s.more=!s.more;render()}
+   if(action==='export')exportRows(filtered,cols);
+   if(action==='multi')launch('批量搜索','<p>每行一个款号或客户款号</p><textarea rows="8" name="codes">'+esc(s.multi?.join('\n'))+'</textarea>',async()=>{s.multi=canvas.elements.codes.value.split(/[\n,，\s]+/).filter(Boolean);s.p=1});
+   if(action==='new'||action==='edit')await sampleEditor(r,templates);
+   if(action==='quote')await quoteEditor(samples);
+   if(action==='newTpl'||action==='tpl'||action==='line')await editRates(r,templates,action==='line');
+   if(action==='sync')await syncDialog(r,targets);
+   if(action==='lineSync'){
+    if(r.status!=='待投产'||r.locked)return pop('工序同步','当前款式已锁定。只有待投产且没有采购申请的款式可以同步。');
+    launch('工序同步 · '+r.item_code,fieldBox('选择模板','template',r.operation_template,templates,true),async()=>{
+     let t=templates.find(x=>x.name===canvas.elements.template.value);
+     await rpc('sync_rates',{template:t.name,targets:{[r.name]:r.modified},modified:t.modified})
+    })
+   }
+   if(action==='delete'&&confirm('确认删除模版“'+r.name+'”？已关联的模版无法删除。')){await api('frappe.client.delete',{doctype:rateType,name:r.name});render()}
+   if(action==='download'){const doc=await getDoc(lineType,r.name);exportRows(doc.operations,columns('stage:分组 operation_name:工序名称 piece_rate:工序单价 owner_name:负责人 op_note:备注 open_rate:开放单价'))}
+   if(action==='borrow'){
+    const chosen=[...checked.values()];
+    if(new Set(chosen.map(x=>x.warehouse)).size!==1)return pop('批量借样','请按仓库分别选择可借样衣。');
+    await inventoryDialog('借取',chosen,chosen[0])
+   }
+   if(['入库','借取','盘点','出库','归还','丢样','调拨'].includes(action))await inventoryDialog(action,[r],r);
+   if(action==='stock'||action==='flow'){
+    let a=samples.filter(x=>action==='stock'||x.sample_status==='可生产');
+    let wh=await list('Warehouse','company',[['is_group','=',0],['disabled','=',0]]);
+    launch(btn.textContent,fieldBox('样衣','sample','',a,true)+fieldBox('仓库','warehouse','',wh,true)+fieldBox('入库数量','qty',1,'number',true),async()=>{const values=Object.fromEntries(new FormData(canvas));await rpc('move',{styles:[values.sample],warehouse:values.warehouse,movement:'入库',qty:values.qty})})
+   }
+   if(action==='moreOps'){pop('样衣管理','<div class="bar">'+go('样衣成本')+go('借样管理')+go('报价管理')+go('工序模版')+'</div>');bodyBox.onclick=ev=>{if(ev.target.dataset.go)popup.close()}}
+   if(action==='cats'){let cats=[...new Set(samples.map(x=>x.category).filter(Boolean))];launch('分类管理',fieldBox('按分类查看','category',q.category,cats)+'<p>可在样衣编辑页填写或更改分类。</p>',async()=>{q.category=canvas.elements.category.value;s.more=true})}
+   if(action==='settings')launch('样衣模块设置',fieldBox('默认视图','mode',s.cards?'卡片视图':'列表视图',['卡片视图','列表视图'],true),async()=>{s.cards=canvas.elements.mode.value==='卡片视图';localStorage.setItem('studio.sample.layout',s.cards?'cards':'list')})
+  }catch(err){pop('操作失败',errMsg(err))}
+ };
+ paint()
+}
+
+function quoteTotals(rows){
+ const docs=[...new Map(rows.map(r=>[r.name,r])).values()];
+ const currencies=[...new Set(docs.map(r=>r.currency))];
+ return '匹配 '+rows.length+' 行 · '+docs.length+' 张报价单　'+currencies.map(c=>{
+  const group=docs.filter(r=>r.currency===c);
+  return c+' 整单税额 '+money(total(group,'tax'))+'　整单含税总价 '+money(total(group,'grand_total'))
+ }).join('　')
+}
+{% endraw %}

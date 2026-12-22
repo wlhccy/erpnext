@@ -1,0 +1,117 @@
+{
+  "doctype": "DocType",
+  "name": "Garment Piece Entry",
+  "module": "Garment",
+  "engine": "InnoDB",
+  "autoname": "hash",
+  "istable": 0,
+  "field_order": [
+    "garment_order",
+    "order_style",
+    "bundle",
+    "employee",
+    "operation_row",
+    "operation_name",
+    "quantity",
+    "piece_rate",
+    "amount",
+    "posting_date",
+    "request_id"
+  ],
+  "fields": [
+    {
+      "fieldname": "garment_order",
+      "label": "服装订单",
+      "fieldtype": "Link",
+      "options": "Garment Order",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "order_style",
+      "label": "订单款式",
+      "fieldtype": "Link",
+      "options": "Garment Order Style",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "bundle",
+      "label": "工票",
+      "fieldtype": "Link",
+      "options": "Garment Bundle"
+    },
+    {
+      "fieldname": "employee",
+      "label": "员工",
+      "fieldtype": "Link",
+      "options": "Employee",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "operation_row",
+      "label": "工序行",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "hidden": 1
+    },
+    {
+      "fieldname": "operation_name",
+      "label": "工序名称",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "quantity",
+      "label": "数量",
+      "fieldtype": "Int",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "piece_rate",
+      "label": "计件单价",
+      "fieldtype": "Currency",
+      "reqd": 1,
+      "in_list_view": 1,
+      "precision": "2"
+    },
+    {
+      "fieldname": "amount",
+      "label": "计件金额",
+      "fieldtype": "Currency",
+      "reqd": 1,
+      "in_list_view": 1,
+      "precision": "2"
+    },
+    {
+      "fieldname": "posting_date",
+      "label": "登记日期",
+      "fieldtype": "Date",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "request_id",
+      "label": "提交编号",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "unique": 1,
+      "hidden": 1
+    }
+  ],
+  "permissions": [
+    {
+      "role": "Manufacturing Manager",
+      "read": 1,
+      "export": 1,
+      "report": 1,
+      "print": 1
+    }
+  ],
+  "track_changes": 1,
+  "sort_field": "modified",
+  "sort_order": "DESC"
+}

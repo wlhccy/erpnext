@@ -1,0 +1,10 @@
+{
+  "pages": [
+    "pages/index/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "服装工坊 · 员工端",
+    "navigationBarBackgroundColor": "#176f60",
+    "navigationBarTextStyle": "white"
+  }
+}

@@ -36,8 +36,8 @@ def rates(rows):
     for row in rows:
         if row.get("piece_rate") in (None, ""):
             frappe.throw("工序单价不可为空")
-        result.append(dict(operation_name=row["operation_name"].strip(),
-                           piece_rate=float(amount(row["piece_rate"]).quantize(Decimal("0.01"))),
+        result.append(dict(operation_name=(row.get("operation_name") or "").strip(),
+                           piece_rate=float(amount(row.get("piece_rate")).quantize(Decimal("0.01"))),
                            stage=row.get("stage") or "车缝工序", owner_name=row.get("owner_name"),
                            op_note=row.get("op_note"), open_rate=int(bool(row.get("open_rate")))))
     return result
@@ -194,3 +194,19 @@ def move(styles, warehouse, movement, qty, customer=None, due_date=None, ref_no=
         else:
             add(warehouse, movement, balance + (count if movement == "入库" else -count))
     return created
+
+
+@frappe.whitelist()
+def quotes():
+    result = []
+    for row in frappe.get_list("Quotation", filters={"docstatus": ["<", 2], "quotation_to": "Customer"},
+                               fields=["name"], limit_page_length=0, order_by="creation desc"):
+        doc = read("Quotation", row.name)
+        doc.apply_fieldlevel_read_permissions()
+        for line in doc.items:
+            result.append(dict(name=doc.name, party_name=doc.party_name, owner=doc.owner,
+                               transaction_date=doc.transaction_date, currency=doc.currency,
+                               item_code=line.item_code, qty=line.qty, rate=line.rate,
+                               amount=line.amount, tax=doc.total_taxes_and_charges,
+                               grand_total=doc.grand_total, terms=frappe.utils.strip_html(doc.terms or "")))
+    return result

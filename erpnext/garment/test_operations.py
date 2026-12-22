@@ -24,3 +24,28 @@ class TestOperations(FrappeTestCase):
         self.assertEqual(find_barcode(barcode), item.name)
         self.assertEqual(find_barcode(item.name), item.name)
         self.assertRaises(frappe.ValidationError, find_barcode, " ")
+
+    def test_monthly_match(self):
+        self.addCleanup(frappe.set_user, "Administrator")
+        from erpnext.garment import operations, workflow, api
+        from erpnext.garment.production_entry import create_plan
+        from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+        from erpnext.setup.doctype.employee.test_employee import make_employee
+        from erpnext.stock.doctype.item.test_item import make_item
+        from frappe.utils import nowdate
+        item=make_item(properties={"is_stock_item":1})
+        sales=make_sales_order(item_list=[dict(item_code=item.name,qty=5,rate=10,warehouse="_Test Warehouse - _TC")])
+        plan=create_plan(sales.name,"工资测试",[dict(item_code=item.name,colour="红",size="M",quantity=5,entry_mode="订单扫码",operations=[dict(operation_name="折边",piece_rate=2)])])
+        workflow.release_order(plan)
+        style=workflow.styles_for(frappe.get_doc("Garment Order",plan))[0]
+        user="garment-"+frappe.generate_hash(length=10)+"@example.com"
+        emp=make_employee(user,company=sales.company,create_user_permission=0)
+        frappe.set_user(user)
+        api.record_piece("GARMENT:"+plan,style.name,style.operations[0].name,5,frappe.generate_hash(length=16))
+        frappe.set_user("Administrator")
+        co=frappe.get_doc("Company",sales.company)
+        payment=frappe.get_doc(dict(doctype="Payment Entry",company=co.name,payment_type="Pay",party_type="Employee",party=emp,posting_date=nowdate(),paid_from=co.default_cash_account,paid_to=co.default_payable_account,paid_amount=10,received_amount=10,reference_no="QA-WAGE",reference_date=nowdate(),source_exchange_rate=1,target_exchange_rate=1)).insert()
+        payment.submit()
+        link=operations.allocate(emp,nowdate()[:7],payment.name)
+        self.assertEqual(frappe.db.get_value('Garment Wage Allocation',link,'amount'),10)
+        self.assertRaises(frappe.ValidationError,operations.allocate,emp,nowdate()[:7],payment.name)

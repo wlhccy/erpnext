@@ -205,7 +205,7 @@ def quotes():
         doc.apply_fieldlevel_read_permissions()
         for line in doc.items:
             result.append(dict(name=doc.name, party_name=doc.party_name, owner=doc.owner,
-                               transaction_date=doc.transaction_date, currency=doc.currency,
+                               transaction_date=doc.transaction_date, valid_till=doc.valid_till, docstatus=doc.docstatus, currency=doc.currency,
                                item_code=line.item_code, qty=line.qty, rate=line.rate,
                                amount=line.amount, tax=doc.total_taxes_and_charges,
                                grand_total=doc.grand_total, terms=frappe.utils.strip_html(doc.terms or "")))

@@ -21,7 +21,14 @@
     "bom_no",
     "operation_template",
     "tech_pack",
-    "sample_notes"
+    "sample_notes",
+    "client",
+    "client_style",
+    "designer",
+    "brand",
+    "skc",
+    "sample_sheet",
+    "sample_cost"
   ],
   "fields": [
     {
@@ -113,6 +120,44 @@
       "fieldname": "sample_notes",
       "label": "打样与确认记录",
       "fieldtype": "Small Text"
+    },
+    {
+      "fieldname": "client",
+      "label": "客户",
+      "fieldtype": "Link",
+      "options": "Customer"
+    },
+    {
+      "fieldname": "client_style",
+      "label": "客户款号",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "designer",
+      "label": "设计师",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "brand",
+      "label": "品牌",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "skc",
+      "label": "SKC",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "sample_sheet",
+      "label": "样衣工艺资料",
+      "fieldtype": "Long Text",
+      "hidden": 1
+    },
+    {
+      "fieldname": "sample_cost",
+      "label": "预计单件成本",
+      "fieldtype": "Currency",
+      "read_only": 1
     }
   ],
   "permissions": [

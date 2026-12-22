@@ -7,7 +7,11 @@
   "istable": 1,
   "field_order": [
     "operation_name",
-    "piece_rate"
+    "piece_rate",
+    "owner_name",
+    "op_note",
+    "open_rate",
+    "stage"
   ],
   "fields": [
     {
@@ -25,6 +29,26 @@
       "in_list_view": 1,
       "non_negative": 1,
       "precision": "2"
+    },
+    {
+      "fieldname": "owner_name",
+      "label": "负责人",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "op_note",
+      "label": "备注",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "open_rate",
+      "label": "开放单价",
+      "fieldtype": "Check"
+    },
+    {
+      "fieldname": "stage",
+      "label": "分组",
+      "fieldtype": "Data"
     }
   ],
   "permissions": [],

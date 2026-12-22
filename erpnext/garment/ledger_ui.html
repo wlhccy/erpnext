@@ -18,7 +18,16 @@ async function ledgerData(n,tab=0){
  }
  const tabs=[n+'列表','次品库存列表','报废库存列表','库存预警','入库明细','发货明细','调拨明细','盘点明细','销售发货','客退','出入库草稿'];
  const [catalog,warehouses]=await Promise.all([list('Item','item_code item_name is_sales_item is_purchase_item item_group stock_uom image safety_stock has_variants disabled',[['is_stock_item','=',1]]),list('Warehouse','company disabled is_group',[['is_group','=',0]])]);
- const items=catalog.filter(r=>!r.has_variants&&(/[胚坯]衫/.test(r.item_group)?n==='胚衫库存':/物料|面料|辅料|原料|Raw Material/i.test(r.item_group)||(!r.is_sales_item&&r.is_purchase_item)?n==='物料库存':n==='成品库存'));
+ function category(r){
+  const group=r.item_group||'',label=r.item_name||'';
+  if(/[胚坯]衫/.test(group))return '胚衫库存';
+  if(/成品|Finished Goods/i.test(group))return '成品库存';
+  if(/物料|面料|辅料|原料|Raw Material|Fabric|Trims/i.test(group))return '物料库存';
+  if(/[胚坯]衫/.test(label))return '胚衫库存';
+  if(/面料|辅料|纽扣|钮扣|拉链|缝纫线|里布|织带|松紧带|衬布|吊牌|\b(fabric|button|zipper)s?\b/i.test(label)||(!r.is_sales_item&&r.is_purchase_item))return '物料库存';
+  return '成品库存'
+ }
+ const items=catalog.filter(r=>!r.has_variants&&category(r)===n);
  const goods=new Map(items.map(r=>[r.name,r])),wh=new Map(warehouses.map(r=>[r.name,r]));
  const base={items,warehouses,stock,tabs};
  if(tab===10){
@@ -78,7 +87,7 @@ async function ledgerPage(n,s,id){
  const select=(k,label,values)=>'<label>'+label+'<select data-q="'+k+'">'+optionList(values,q[k]).replace('请选择','全部')+'</select></label>';
  const unique=k=>[...new Set(rows.map(r=>r[k]).filter(Boolean))];
  const filters=stock?input('words','多款搜索','text','款号以空格或逗号分隔')+input('key','单款搜索','text','编号、名称或单号')+select('warehouse','仓库',data.warehouses.map(x=>x.name))+(balances?select('item_group','商品类型',unique('item_group'))+'<label>库存数排序<select data-q="sort"><option>倒序</option><option '+(q.sort==='正序'?'selected':'')+'>正序</option></select></label><label>仅看有库存<input type="checkbox" data-q="positive" style="width:16px" '+(q.positive?'checked':'')+'></label>':''):input('key','往来单位','text','名称、单号或流水号')+select('company','公司',unique('company'));
- const tools=stock?cmd('入库','新增入库')+cmd('出库',n==='成品库存'?'新增发货':'新增出库')+cmd('调拨','新增调拨')+make('Stock Reconciliation','新增盘点')+(n==='成品库存'?make('Delivery Note','销售发货'):''):make(dt,pay?'新增收支':'新增账单')+(pay?'':go('收支管理'));
+ const tools=stock?cmd('入库','新增入库')+cmd('出库',n==='成品库存'?'新增发货':'新增出库')+cmd('调拨','新增调拨')+make('Stock Reconciliation','新增盘点')+(n==='成品库存'?make('Delivery Note','新增销售发货'):''):make(dt,pay?'新增收支':'新增账单')+(pay?'':go('收支管理'));
  page.className='work studioPage';
  page.innerHTML='<section class="panel"><div class="sub" style="overflow-x:auto;white-space:nowrap">'+tabs.map((t,i)=>cmd('tab:'+i,t,i===tab?'on':'')).join('')+'</div><div class="fline">'+filters+(balances?'':input('from','开始日期','date')+input('to','结束日期','date'))+cmd('reset','重置','recordLink')+'</div><div id="ledgerSum" style="padding:10px 16px;color:#337ecc;background:#f5f9ff;line-height:1.8"></div><div class="toolbar">'+tools+cmd('csv',balances?'导出库存列表':'导出明细','')+'<div class="pages" id="ledgerPager"></div>'+cmd('reload','↻','round')+'</div><div id="studioRows"></div></section>';
  let filtered,part,max;
@@ -96,7 +105,7 @@ async function ledgerPage(n,s,id){
     else if(r.direction==='支出')add('支出 '+r.paid_from_account_currency,r.paid_amount)
    }
   }
-  $('#ledgerSum').textContent=(stock?'总商品数 '+new Set(filtered.map(r=>r.item_code)).size+'　':'合计仅含已提交单据，内部转账除外　')+[...sums].map(([k,v])=>k+' '+(stock?+v.toFixed(6):money(v))).join('　')+(tab===3&&stock?'　按各仓结存与物料安全库存比较':'');
+  $('#ledgerSum').textContent=(stock?'总商品数 '+new Set(filtered.map(r=>r.item_code)).size+'　':pay?'合计仅含已提交单据，内部转账除外　':'未结算金额仅统计已提交账单　')+[...sums].map(([k,v])=>k+' '+(stock?+v.toFixed(6):money(v))).join('　')+(tab===3&&stock?'　按各仓结存与物料安全库存比较':'');
   max=Math.max(1,Math.ceil(filtered.length/s.size));s.p=Math.min(Math.max(1,s.p),max);part=filtered.slice((s.p-1)*s.size,s.p*s.size);
   $('#ledgerPager').innerHTML='共 '+filtered.length+' 条 <select id="ledgerLimit">'+[12,24,48,100].map(x=>'<option value="'+x+'" '+(s.size===x?'selected':'')+'>'+x+'条/页</option>').join('')+'</select>'+cmd('prev','‹','')+s.p+' / '+max+cmd('next','›','');
   $('#ledgerLimit').onchange=e=>{s.size=+e.target.value;s.p=1;paint()};

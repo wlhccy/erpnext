@@ -154,3 +154,25 @@ Promise.all([check(files,async n=>structuredClone(fixtures[n]||[])),check(files,
  assert.equal(views,132);
  console.log('PASS',pages,'menus',views,'view combinations');}
 });
+
+const source=files['erpnext/www/garment-console.html'];
+const helpers=source.slice(source.indexOf('function floorKey('),source.indexOf('async function shopFloor('));
+const {floorKey,floorSelection,floorJump}=new Function(helpers+';return {floorKey,floorSelection,floorJump}')();
+const a={name:'style1',refs:['bundle:1','bundle:2'],garment_order:'SO1',item_code:'T',size:'M'};
+const b={...a,name:'style2',refs:['bundle:3'],size:'L'};
+const ids=new Set([floorKey(a),floorKey(b)]);
+const fresh={...a,refs:[...a.refs].reverse()};
+assert.deepEqual([...floorSelection([fresh,b],ids)],[fresh,b]);
+assert.deepEqual([...floorSelection([b],ids)],[b]);
+assert.deepEqual([...floorSelection([a,b],ids)],[b]);
+assert.equal(floorSelection([{...b,refs:['bundle:4']}],ids).size,0);
+const old={q:{colour:'蓝'},p:4,size:24};
+const jump=floorJump(a,'生产单',old);
+assert.equal(jump.focus.name,'style1');
+assert.equal(jump.previous,old);
+assert.equal(jump.hideDone,false);
+assert.equal(jump.mode,0);
+assert.equal(jump.cutTab,0);
+assert.equal(floorJump(b,'生产单',jump).previous,old);
+assert.equal(old.p,4);
+console.log('PASS selection, stale targets, style navigation and list restoration');

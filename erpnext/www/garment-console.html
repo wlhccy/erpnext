@@ -504,6 +504,18 @@ function splitFloor(rows,mode){
   return sets.map(bs=>{let b=bs[0],qty=total(bs,'quantity');return calculate({...r,quantity:qty,cut:qty,bed:b.bed_number,colour:b.colour||r.colour,size:b.size||r.size,bundle:bs.length===1?b.name:null,number:bs.map(t=>t.bundle_number).join(','),dateCut:b.creation.slice(0,10),refs:bs.map(t=>'bundle:'+t.name),is_urgent:bs.some(t=>t.is_urgent),sewing_group:[...new Set(bs.map(t=>t.sewing_group).filter(Boolean))].join(','),entries:r.entries.filter(e=>bs.some(t=>t.name===e.bundle))})})
  })
 }
+function floorKey(r){return JSON.stringify([r.name,...[...r.refs].sort()])}
+function floorSelection(rows,ids){
+ if(!ids.size)return new Set();
+ const selected=new Set(rows.filter(r=>ids.has(floorKey(r))));
+ ids.clear();for(const r of selected)ids.add(floorKey(r));
+ return selected
+}
+function floorJump(row,source,previous){
+ return {q:{},p:1,size:previous?.size||12,cutTab:0,mode:0,hideDone:false,all:true,
+  focus:{name:row.name,label:[row.garment_order,row.item_code,row.colour,row.size].filter(Boolean).join(' · '),source},
+  previous:previous?.focus?previous.previous:previous}
+}
 async function shopFloor(n,s,id){
  const rows=await floorData();if(id!==version)return;
  const cut=n==='裁床管理',progress=n==='生产进度',q=s.q;
@@ -516,11 +528,15 @@ async function shopFloor(n,s,id){
  const commands=progress?'<div class="mode">'+modes.map((m,i)=>'<button data-mode="'+i+'" class="'+(i===s.mode?'active':'')+'">'+m+'</button>').join('')+'</div><div class="cmd"><button id="entries" class="primary">上数记录</button><button id="assign" class="primary">车缝分发</button><button class="primary" id="moreActions">更多操作 ﹀</button><button id="urgent" class="warn">设置加急</button><button id="normal" class="gray">取消加急</button></div>':cut?'<button class="red" id="helpCut">操作说明</button><b id="cutNumbers"></b>':'<button class="primary" id="createPlan">新建生产单</button><button class="primary" id="export">导出订单明细</button><button class="primary" id="config">下单规格表配置</button>'+make('Sales Order','新建销售单');
  page.className='work'+(cut?' cut':'');
  page.innerHTML='<section class="panel">'+filters+(cut?'<div class="cutTabs">'+tabs.map((t,i)=>'<button data-cut="'+i+'" class="'+(s.cutTab===i?'on':'')+'">'+t+'</button>').join('')+'</div><div class="cutBox">':'')+'<div class="toolbar">'+commands+'<button id="floorSummary">交期预警</button><div id="pages" class="pages"></div></div><div id="stats" class="stats"></div><div id="out"></div>'+(cut?'</div>':'')+'</section>';
+ const picked=s.picked??=new Set();
+ const jump=(dest,i,label)=>'<button type="button" class="recordLink" data-jump="'+dest+'" data-row="'+i+'">'+label+'</button>';
+ if(s.focus)page.querySelector('section').insertAdjacentHTML('afterbegin','<div class="bar" style="background:#eef6ff;padding:8px 14px;color:#2464ad"><b>当前款式　'+esc(s.focus.label)+'</b><button class="recordLink" id="restoreList">恢复原列表</button><button class="recordLink push" id="returnSource">返回'+esc(s.focus.source)+'</button></div>');
  let filtered=[],part=[],cols={},selection=new Set();
  function refresh(){
   let a=splitFloor(rows,progress?s.mode:cut&&s.cutTab===4?2:0);
   const factory=rows.find(r=>r.company===defaultCompany)?.company||rows[0]?.company;
   a=a.filter(r=>{
+   if(s.focus&&r.name!==s.focus.name)return false;
    if(cut&&(!s.all&&r.company!==factory||s.cutTab===1&&r.cut>=r.quantity||s.cutTab===2&&r.cutState!=='部分裁床'||s.cutTab===3&&r.cutState!=='裁床完成'))return false;
    if(progress&&(s.mode>=3&&!r.is_urgent||s.hideDone&&(r.state==='已完成'||r.phase==='已完成')))return false;
    return Object.entries(q).every(([k,v])=>{if(!v||v==='全部'||k==='sort'||k==='direction')return true;
@@ -532,7 +548,7 @@ async function shopFloor(n,s,id){
   const match=(r,k)=>k==='加急中'?r.is_urgent:r.phase===k;
   if(progress)$('#stats').innerHTML=['加急中','生产中','未开始','已完成'].filter(k=>!s.hideDone||k!=='已完成').map(k=>{const subset=a.filter(r=>match(r,k));const count=s.mode===0?new Set(subset.map(r=>r.garment_order)).size:s.mode===1||s.mode===3?new Set(subset.map(r=>JSON.stringify([r.garment_order,r.bed]))).size:subset.length;return '<button class="'+(s.phase===k?'chosen':'')+'" data-phase="'+k+'">'+k+'　'+count+(s.mode===0?'单':s.mode===2||s.mode===4?'扎':'床')+total(subset,'quantity')+'件</button>'}).join('');
   filtered=progress&&s.phase?a.filter(r=>match(r,s.phase)):a;
-  const max=Math.max(1,Math.ceil(filtered.length/s.size));s.p=Math.max(1,Math.min(s.p,max));part=filtered.slice((s.p-1)*s.size,s.p*s.size);selection.clear();
+  const max=Math.max(1,Math.ceil(filtered.length/s.size));s.p=Math.max(1,Math.min(s.p,max));part=filtered.slice((s.p-1)*s.size,s.p*s.size);selection=floorSelection(filtered,picked);
   $('#pages').innerHTML='共 '+filtered.length+' 条　<select id="limit">'+[12,24,48,100].map(k=>'<option value="'+k+'" '+(k===s.size?'selected':'')+'>'+k+'条/页</option>').join('')+'</select><button data-p="'+(s.p-1)+'" '+(s.p===1?'disabled':'')+'>‹</button>'+Array.from({length:max},(_,i)=>i+1).filter(i=>i===1||i===max||Math.abs(i-s.p)<3).map(i=>'<button class="'+(s.p===i?'active':'')+'" data-p="'+i+'">'+i+'</button>').join('')+'<button data-p="'+(s.p+1)+'" '+(s.p===max?'disabled':'')+'>›</button> 前往 <input type="number" id="jump" min="1" max="'+max+'" value="'+s.p+'"> 页 <button class="round" title="刷新" id="refetch">↻</button>';
   $('#limit').onchange=e=>{s.size=+e.target.value;s.p=1;refresh()};$('#jump').onchange=e=>{s.p=Math.trunc(+e.target.value)||1;refresh()};$('#refetch').onclick=render;
   if(cut)$('#cutNumbers').textContent='款数：'+new Set(filtered.map(r=>r.item_code)).size+'　订单数：'+new Set(filtered.map(r=>r.garment_order)).size+'　'+(s.cutTab===4?'裁床数：'+total(filtered,'cut'):'待裁床数：'+(total(filtered,'quantity')-total(filtered,'cut')));
@@ -552,20 +568,37 @@ async function shopFloor(n,s,id){
    if(k==='progress')return '<progress style="width:85px" max="100" value="'+r.progress+'"></progress> '+r.progress+'%';
    return cell(k,r[k])
   }
-  $('#out').innerHTML='<div class="scroll"><table><thead><tr>'+visible.map(k=>'<th class="'+(['garment_order','item_code','date','due'].includes(k)?'long':'')+'">'+cols[k]+'</th>').join('')+'<th>操作</th></tr></thead><tbody>'+part.map((r,i)=>'<tr>'+visible.map(k=>'<td>'+value(r,k,i)+'</td>').join('')+'<td>'+recordButton('Garment Order Style',r.name,'详情')+(cut&&r.entry_mode==='工票扫码'&&r.state==='进行中'&&!r.bundle?'<button class="recordLink" data-cutrow="'+i+'">裁床编菲</button>':'')+(r.bundle?'<button class="recordLink" data-qr="'+esc(r.bundle)+'" data-type="Garment Bundle">打印票菲</button>':'')+recordButton('Garment Order',r.garment_order,'查看订单')+'</td></tr>').join('')+'</tbody></table></div>'
+  $('#out').innerHTML='<div class="scroll"><table><thead><tr>'+visible.map(k=>'<th class="'+(['garment_order','item_code','date','due'].includes(k)?'long':'')+'">'+cols[k]+'</th>').join('')+'<th>操作</th></tr></thead><tbody>'+part.map((r,i)=>'<tr>'+visible.map(k=>'<td>'+value(r,k,i)+'</td>').join('')+'<td>'+recordButton('Garment Order Style',r.name,'详情')+(cut&&r.entry_mode==='工票扫码'&&r.state==='进行中'&&!r.bundle?'<button class="recordLink" data-cutrow="'+i+'">裁床编菲</button>':'')+(r.bundle?'<button class="recordLink" data-qr="'+esc(r.bundle)+'" data-type="Garment Bundle">打印票菲</button>':'')+recordButton('Garment Order',r.garment_order,'查看订单')+jump('生产进度',i,'看进度')+(!cut?jump('裁床管理',i,'看裁床'):'')+'</td></tr>').join('')+'</tbody></table></div>'
  }
  function cards(){
-  $('#out').innerHTML='<label><input type="checkbox" id="allRows"> 全选　<span id="picked">已选 0 / '+part.length+' 条</span></label><div class="jobs">'+part.map((r,i)=>'<div class="job"><div class="art"><input type="checkbox" data-pick="'+i+'">'+(r.photo?cell('photo',r.photo):'<div style="height:94px"></div>')+'<small>车缝：'+r.phase+'</small><small>'+esc(r.sewing_group||'未分组')+'</small></div><div><button class="recordLink r" data-log="'+i+'">上数详情</button><span style="color:red">货期：'+esc(r.due||'–')+'</span><br>款号：'+esc(r.item_code)+'<br>订单号：'+recordButton('Garment Order',r.garment_order)+'<div class="twins"><span>床号：'+esc(r.bed||'–')+'</span><span>'+(r.number?'扎号：'+esc(r.number):'工厂：本厂')+'</span><span>裁货数：'+r.cut+'</span><span>时间：'+esc(r.dateCut||r.date)+'</span><span>颜色：'+esc(r.colour||'–')+'</span><span>尺码：'+esc(r.size||'–')+'</span></div></div><div class="remark">备注：'+esc(r.notes||'–')+' <button class="recordLink" data-change="notes" data-idx="'+i+'">✎</button>'+(r.is_urgent?'<br>加急中':'')+'</div><div class="steps">'+r.work.map(w=>'<div>'+esc(w.op)+' <small>'+w.done+'/'+r.quantity+'</small><progress max="'+r.quantity+'" value="'+w.done+'"></progress></div>').join('')+recordButton('Garment Order Style',r.name,'详情')+'</div></div>').join('')+'</div>';
+  $('#out').innerHTML='<label><input type="checkbox" id="allRows"> 本页全选</label>　<span id="picked" aria-live="polite"></span>　<button class="recordLink" id="clearPicked">清空选择</button><div class="jobs">'+part.map((r,i)=>'<div class="job"><div class="art"><input type="checkbox" data-pick="'+i+'" '+(selection.has(r)?'checked':'')+'>'+(r.photo?cell('photo',r.photo):'<div style="height:94px"></div>')+'<small>车缝：'+r.phase+'</small><small>'+esc(r.sewing_group||'未分组')+'</small></div><div><button class="recordLink r" data-log="'+i+'">上数详情</button><span style="color:red">货期：'+esc(r.due||'–')+'</span><br>款号：'+esc(r.item_code)+'<br>订单号：'+recordButton('Garment Order',r.garment_order)+jump('裁床管理',i,'看裁床')+'<div class="twins"><span>床号：'+esc(r.bed||'–')+'</span><span>'+(r.number?'扎号：'+esc(r.number):'工厂：本厂')+'</span><span>裁货数：'+r.cut+'</span><span>时间：'+esc(r.dateCut||r.date)+'</span><span>颜色：'+esc(r.colour||'–')+'</span><span>尺码：'+esc(r.size||'–')+'</span></div></div><div class="remark">备注：'+esc(r.notes||'–')+' <button class="recordLink" data-change="notes" data-idx="'+i+'">✎</button>'+(r.is_urgent?'<br>加急中':'')+'</div><div class="steps">'+r.work.map(w=>'<div>'+esc(w.op)+' <small>'+w.done+'/'+r.quantity+'</small><progress max="'+r.quantity+'" value="'+w.done+'"></progress></div>').join('')+recordButton('Garment Order Style',r.name,'详情')+'</div></div>').join('')+'</div>';
   $('#allRows').onchange=e=>{document.querySelectorAll('[data-pick]').forEach(el=>el.checked=e.target.checked);pick()};
-  document.querySelectorAll('[data-pick]').forEach(el=>el.onchange=pick)
+  page.querySelectorAll('[data-pick]').forEach(el=>el.onchange=pick);showSelection()
  }
- function pick(){selection=new Set([...page.querySelectorAll('[data-pick]:checked')].map(el=>part[+el.dataset.pick]));$('#picked').textContent='已选 '+selection.size+' / '+part.length+' 条';$('#allRows').checked=selection.size===part.length}
+ function showSelection(){
+  const count=part.filter(r=>selection.has(r)).length;
+  $('#picked').textContent='本页 '+count+' / '+part.length+'　共选 '+selection.size+' 条 · '+total([...selection],'quantity')+' 件';
+  $('#allRows').checked=count>0&&count===part.length;
+  $('#allRows').indeterminate=count>0&&count<part.length;
+  $('#allRows').disabled=!part.length;$('#clearPicked').disabled=!selection.size
+ }
+ function pick(){
+  for(const el of page.querySelectorAll('[data-pick]')){
+   const key=floorKey(part[+el.dataset.pick]);
+   if(el.checked)picked.add(key);else picked.delete(key)
+  }
+  selection=floorSelection(filtered,picked);showSelection()
+ }
  function logs(records){openRecord({type:'Garment Piece Entry',title:'上数记录',rows:records.flatMap(r=>r.entries),columns:columns('posting_date:日期 employee:员工 order_style:款式 bundle:扎号 operation_name:工序 quantity:数量 amount:金额')})}
  function edit(label,targets,field,value){
   if(!targets.length)return pop(label,'请先勾选需操作的记录');
+  targets=[...new Set(targets)];
+  if(targets.length>500)return pop(label,'包含 '+targets.length+' 个款式和工票，请分批选择，每次最多 500 个。');
+  const batch=field==='is_urgent'||field==='sewing_group';
+  if(batch&&[...selection].some(r=>r.state!=='进行中'))return pop(label,'所选记录含未投产或已完成的生产单，请只选择进行中的生产单。');
   let fixed=field==='is_urgent';
-  pop(label,'<p>已选择 '+targets.length+' 个对象</p>'+(fixed?'确认'+label+'？':'<textarea id="newVal" placeholder="'+label+'">'+esc(value)+'</textarea>')+'<p id="msg"></p><div class="bar"><button id="no">关闭</button><button class="primary" id="yes">'+(fixed?'确认':'保存')+'</button></div>');
-  $('#no').onclick=()=>popup.close();$('#yes').onclick=async e=>{e.target.disabled=true;try{await api('erpnext.garment.dispatch.apply',{targets,field,value:fixed?value:$('#newVal').value.trim()});popup.close();render()}catch(err){$('#msg').textContent=err.message;e.target.disabled=false}}
+  pop(label,(batch?'<p>共选 '+selection.size+' 条 · '+total([...selection],'quantity')+' 件，涉及 '+targets.length+' 个款式和工票</p><div style="max-height:180px;overflow:auto">'+[...selection].map(r=>'<p>'+esc([r.garment_order,r.item_code,r.colour,r.size,r.bed,r.number].filter(Boolean).join(' · '))+'</p>').join('')+'</div>':'')+(fixed?'确认'+label+'？':'<textarea id="newVal" placeholder="'+label+'">'+esc(value)+'</textarea>')+'<p id="msg"></p><div class="bar"><button id="no">关闭</button><button class="primary" id="yes">'+(fixed?'确认':'保存')+'</button></div>');
+  $('#no').onclick=()=>popup.close();$('#yes').onclick=async e=>{e.target.disabled=true;try{await api('erpnext.garment.dispatch.apply',{targets,field,value:fixed?value:$('#newVal').value.trim()});if(batch)picked.clear();popup.close();render()}catch(err){$('#msg').textContent=err.message;e.target.disabled=false}}
  }
  function config(){
   pop('下单规格表配置','<div class="row">'+Object.entries(cols).map(([k,l])=>'<label><input type="checkbox" value="'+k+'" '+(!s.hidden?.includes(k)?'checked':'')+'>'+l+'</label>').join('')+'</div><div class="bar"><button id="keepCols" class="primary">保存</button></div>');
@@ -577,16 +610,28 @@ async function shopFloor(n,s,id){
   if(version!==id)return;
   let b=e.target.closest('button');if(!b)return;
   const v=b.dataset;
+  if(v.jump){
+   const r=part[+v.row];if(!r||!['生产进度','裁床管理'].includes(v.jump))return;
+   if(s.focus?.source===v.jump&&states[v.jump]?.focus?.name===r.name){
+    if(s.previous)states[n]=s.previous;else delete states[n]
+   }else states[v.jump]=floorJump(r,n,states[v.jump]);
+   navigate(v.jump);return
+  }
+  if(b.id==='restoreList'||b.id==='returnSource'){
+   if(s.previous)states[n]=s.previous;else delete states[n];
+   navigate(b.id==='returnSource'?s.focus.source:n);return
+  }
+  if(b.id==='clearPicked'){picked.clear();refresh();return}
   if(v.p){s.p=+v.p;refresh()}
   if(v.cut!=null){s.cutTab=+v.cut;s.p=1;render()}
-  if(v.mode!=null){s.mode=+v.mode;s.phase='';s.p=1;render()}
+  if(v.mode!=null){if(+v.mode!==s.mode)picked.clear();s.mode=+v.mode;s.phase='';s.p=1;render()}
   if(v.phase){s.phase=s.phase===v.phase?'':v.phase;s.p=1;refresh()}
   if(v.log!=null)logs([part[v.log]]);
   if(v.change){let r=part[v.idx];edit(v.change==='tag'?'订单标签':'订单备注',['order:'+r.garment_order],v.change==='tag'?'order_tag':'notes',r[v.change])}
   if(v.cutrow!=null){
    let r=part[v.cutrow],left=r.quantity-r.cut;
    pop('裁床编菲',facts([['订单号',esc(r.garment_order)],['款号',esc(r.item_code)],['待裁数',left]])+'<form id="bundleForm"><div class="fline" style="margin-top:15px"><label>床号<input required name="bed"></label><label>本次件数<input required type="number" name="qty" min="1" max="'+left+'" value="'+left+'"></label><label>每扎件数<input required type="number" name="batch" min="1" value="'+Math.min(left,10)+'"></label></div><p id="msg"></p><div class="bar"><button class="primary" '+(left<=0?'disabled':'')+'>确认编菲</button></div></form>');
-   $('#bundleForm').onsubmit=async ev=>{ev.preventDefault();let fd=new FormData(ev.target);ev.submitter.disabled=true;try{await api('erpnext.garment.api.generate_bundles',{style_id:r.name,bed_number:fd.get('bed').trim(),colour:r.colour||'',size:r.size||'',quantity:+fd.get('qty'),bundle_size:+fd.get('batch')});popup.close();s.cutTab=4;render()}catch(err){$('#msg').textContent=err.message;ev.submitter.disabled=false}}
+   $('#bundleForm').onsubmit=async ev=>{ev.preventDefault();let fd=new FormData(ev.target);ev.submitter.disabled=true;try{await api('erpnext.garment.api.generate_bundles',{style_id:r.name,bed_number:fd.get('bed').trim(),colour:r.colour||'',size:r.size||'',quantity:+fd.get('qty'),bundle_size:+fd.get('batch')});popup.close();s.cutTab=4;s.p=1;render()}catch(err){$('#msg').textContent=err.message;ev.submitter.disabled=false}}
   }
   if(['urgent','normal','assign'].includes(b.id))edit(b.textContent,[...selection].flatMap(r=>r.refs),b.id==='assign'?'sewing_group':'is_urgent',b.id==='assign'?'':+(b.id==='urgent'));
   if(b.id==='entries')logs(selection.size?[...selection]:filtered);

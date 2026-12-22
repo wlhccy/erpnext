@@ -595,6 +595,7 @@ async function render(){
  page.innerHTML='<div class="panel">正在读取数据…</div>';
  try{
   if(n==='首页')return await dashboard(id);
+  if(ledgerPages.includes(n))return await ledgerPage(n,s,id);
   if(studioNames.includes(n))return await studioPage(n,s,id);
   if(['生产单','生产进度','裁床管理'].includes(n))return await shopFloor(n,s,id);
   let [data,left]=await Promise.all([dataset(n,s),sides[n]?list(sides[n][0],'name'):[]]);
@@ -696,6 +697,7 @@ document.addEventListener('click',async e=>{
 
 {% endraw %}
 {% include "erpnext/garment/studio_ui.html" %}
+{% include "erpnext/garment/ledger_ui.html" %}
 {% raw %}
 navigate(decodeURIComponent(location.hash.slice(1)));
 {% endraw %}

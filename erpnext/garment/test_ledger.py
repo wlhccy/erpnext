@@ -34,3 +34,14 @@ class TestLedger(FrappeTestCase):
         self.assertEqual(draft.paid_to, account)
         self.assertEqual(draft.references[0].reference_name, inv.name)
         self.assertRaises(frappe.ValidationError, settlement_draft, *args)
+
+    def test_payable(self):
+        from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
+
+        inv = make_purchase_invoice(qty=2, rate=40)
+        account = frappe.get_cached_value("Company", inv.company, "default_cash_account")
+        name = settlement_draft(inv.doctype, inv.name, account, "PAY-TEST")
+        draft = frappe.get_doc("Payment Entry", name)
+        self.assertEqual(draft.docstatus, 0)
+        self.assertEqual(draft.paid_from, account)
+        self.assertEqual(draft.references[0].reference_name, inv.name)

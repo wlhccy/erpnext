@@ -1,0 +1,121 @@
+{% raw %}
+const ledgerPages=['成品库存','物料库存','胚衫库存','收支管理','应收账单','应付账单'];
+const ledgerCall=(method,args)=>api('erpnext.garment.ledger.'+method,args);
+async function ledgerData(n,tab=0){
+ const stock=ledgerPages.indexOf(n)<3,pay=n==='收支管理',sale=n==='应收账单';
+ const dt=specs[n].d;
+ if(!stock){
+  const tabs=pay?['全部流水','收入','支出','内部转账','草稿']:['全部账单','待结算','已逾期','已结清','草稿'];
+  const cols=pay?{name:'收支单号',company:'公司',posting_date:'收支日期',direction:'收支类型',party:'往来单位',paid_from:'付款账户',paid_amount:'付款金额',paid_from_account_currency:'付款币种',paid_to:'收款账户',received_amount:'收款金额',paid_to_account_currency:'收款币种',reference_no:'流水号',state:'状态'}:{name:'账单号',company:'公司',party:sale?'客户':'供应商',posting_date:'记账日期',due_date:'到期日期',grand_total:'账单金额',outstanding_amount:'未结算',currency:'币种',days:'逾期天数',state:'状态'};
+  let rows=await list(dt,'company posting_date docstatus '+(pay?'payment_type party paid_from paid_to paid_amount received_amount paid_from_account_currency paid_to_account_currency reference_no':(sale?'customer':'supplier')+' due_date grand_total outstanding_amount currency is_return'),[['docstatus','<',2]]);
+  for(let r of rows){
+   if(pay)r.direction=({Pay:'支出',Receive:'收入','Internal Transfer':'内部转账'})[r.payment_type];
+   else {r.party=r.customer||r.supplier;r.days=r.docstatus&&r.outstanding_amount>0&&r.due_date?Math.max(0,Math.round((Date.parse(today())-Date.parse(r.due_date))/86400000)):0}
+   r.state=!r.docstatus?'草稿':pay?'已提交':!Number(r.outstanding_amount)?'已结清':r.days?'已逾期':'待结算'
+  }
+  rows=rows.filter(r=>!tab||r.state===tabs[tab]||(pay?r.docstatus&&r.direction===tabs[tab]:tab===1&&r.state==='已逾期')).sort((a,b)=>b.posting_date.localeCompare(a.posting_date));
+  return {rows,tabs,cols,dt,pay,stock}
+ }
+ const tabs=[n+'列表','次品库存列表','报废库存列表','库存预警','入库明细','发货明细','调拨明细','盘点明细','销售发货','客退','出入库草稿'];
+ const [catalog,warehouses]=await Promise.all([list('Item','item_code item_name is_sales_item is_purchase_item item_group stock_uom image safety_stock has_variants disabled',[['is_stock_item','=',1]]),list('Warehouse','company disabled is_group',[['is_group','=',0]])]);
+ const items=catalog.filter(r=>!r.has_variants&&(/[胚坯]衫/.test(r.item_group)?n==='胚衫库存':/物料|面料|辅料|原料|Raw Material/i.test(r.item_group)||(!r.is_sales_item&&r.is_purchase_item)?n==='物料库存':n==='成品库存'));
+ const goods=new Map(items.map(r=>[r.name,r])),wh=new Map(warehouses.map(r=>[r.name,r]));
+ const base={items,warehouses,stock,tabs};
+ if(tab===10){
+  const entries=await list('Stock Entry','posting_date company stock_entry_type owner remarks',[['docstatus','=',0]]);
+  const rows=[];
+  for(const e of entries){
+   let doc=await getDoc('Stock Entry',e.name);
+   for(const l of doc.items)if(goods.has(l.item_code))rows.push({...e,item_code:l.item_code,qty:l.qty,warehouse:l.s_warehouse||l.t_warehouse,target:l.t_warehouse,kind:({'Material Receipt':'入库','Material Issue':'出库','Material Transfer':'调拨'})[e.stock_entry_type]||e.stock_entry_type})
+  }
+  return {...base,rows,cols:{name:'草稿单号',posting_date:'日期',company:'公司',kind:'类型',item_code:'商品编号',warehouse:'仓库',target:'目标仓库',qty:'数量',owner:'制单人',remarks:'备注'},dt:'Stock Entry'}
+ }
+ if(tab>=4){
+  let filters=[['is_cancelled','=',0]];
+  if(tab===7)filters.push(['voucher_type','=','Stock Reconciliation']);
+  if(tab>=8)filters.push(['voucher_type','=','Delivery Note']);
+  if(tab===4||tab===9)filters.push(['actual_qty','>',0]);
+  if(tab===5||tab===8)filters.push(['actual_qty','<',0]);
+  const logs=await list('Stock Ledger Entry','posting_date posting_time voucher_type voucher_no item_code warehouse actual_qty qty_after_transaction stock_uom',filters);
+  const transfers=tab<=6?new Set((await list('Stock Entry','name',[['docstatus','=',1],['purpose','in',['Material Transfer','Material Transfer for Manufacture']]])).map(x=>x.name)):new Set();
+  const rows=logs.filter(r=>goods.has(r.item_code)&&wh.has(r.warehouse)&&(tab>6||(r.voucher_type!=='Stock Reconciliation'&&(r.voucher_type==='Stock Entry'&&transfers.has(r.voucher_no))===(tab===6)))).map(r=>({...r,name:r.voucher_no,item_name:goods.get(r.item_code).item_name,stamp:r.posting_date+' '+String(r.posting_time).split('.')[0]})).sort((a,b)=>b.stamp.localeCompare(a.stamp));
+  return {...base,rows,cols:{stamp:'过账时间',voucher_no:'单号',item_code:'商品编号',item_name:'名称',warehouse:'仓库',actual_qty:'变动数量',qty_after_transaction:'结存',stock_uom:'单位'}}
+ }
+ const bins=await list('Bin','item_code warehouse actual_qty planned_qty reserved_qty ordered_qty');
+ const rows=[],seen=new Set();
+ for(let b of bins){
+  const it=goods.get(b.item_code);if(!it||!wh.has(b.warehouse))continue;
+  const grade=/报废|Scrap/i.test(b.warehouse)?2:/次品/.test(b.warehouse)?1:0;
+  if(grade!==(tab===3?0:tab))continue;
+  seen.add(it.name);rows.push({...it,...b,total:Number(b.actual_qty||0)+Number(b.planned_qty||0)})
+ }
+ if(tab===0||tab===3)for(let it of items)if(!it.disabled&&!seen.has(it.name))rows.push({...it,warehouse:'',actual_qty:0,planned_qty:0,reserved_qty:0,ordered_qty:0,total:0});
+ const cols={image:'图片',item_code:'商品信息',item_name:'名称',item_group:'商品类型',warehouse:'仓库',actual_qty:'当前库存',stock_uom:'单位',planned_qty:'生产在途',total:'总数',ordered_qty:'采购在途',reserved_qty:'预留数量',safety_stock:'安全库存'};
+ return {...base,rows:rows.filter(r=>tab!==3||r.actual_qty<Number(r.safety_stock||0)),cols,dt:'Item'}
+}
+
+function stockEditor(action,data,row={},wh=''){
+ const options=data.items.filter(x=>!x.disabled).map(x=>({name:x.name,label:x.item_code+' · '+x.item_name+' / '+x.stock_uom}));
+ const stores=data.warehouses.filter(x=>!x.disabled);
+ launch('新增'+action+' · 保存草稿',fieldBox('商品', 'item_code',row.item_code,options,true)+fieldBox(action==='调拨'?'调出仓库':'仓库','warehouse',row.warehouse||wh,stores,true)+(action==='调拨'?fieldBox('调入仓库','target','',stores,true):'')+fieldBox('数量','quantity','','number',true)+(action==='入库'?fieldBox('入库单价','rate','','number',true):'')+fieldBox('备注','note')+'<p>数量按库存单位填写。保存后请在出入库草稿中审核提交，提交后更新库存。</p>',async()=>{
+  let name=await ledgerCall('stock_draft',{action,...Object.fromEntries(new FormData(canvas))});
+  return '已生成 '+name+'，请在出入库草稿中核对。'
+ })
+}
+async function settlementEditor(dt,row){
+ const accounts=await list('Account','account_currency',[['company','=',row.company],['account_type','in',['Bank','Cash']],['is_group','=',0],['disabled','=',0]]);
+ const mode=dt==='Sales Invoice'?'收款':'付款';
+ launch('登记'+mode+' · 保存草稿','<p>'+esc(row.name)+'　'+esc(row.party)+'　'+esc(row.currency)+' '+money(row.outstanding_amount)+'</p>'+fieldBox(mode+'账户','account','',accounts.filter(a=>a.account_currency===row.currency),true)+fieldBox('流水号','reference','','text',true)+'<p>按当前未结余额生成整笔草稿。请在收支管理审核后再提交。</p>',async()=>{
+  const name=await ledgerCall('settlement_draft',{doctype:dt,name:row.name,...Object.fromEntries(new FormData(canvas))});
+  return '已生成 '+name+'，请到收支管理核对。'
+ })
+}
+async function ledgerPage(n,s,id){
+ const tab=s.tab||0,data=await ledgerData(n,tab);
+ if(id!==version)return;
+ const {stock,rows,tabs,cols,dt,pay}=data,balances=stock&&tab<4,q=s.q;
+ const input=(k,label,type='text',hint='')=>'<label>'+label+'<input type="'+type+'" data-q="'+k+'" placeholder="'+hint+'" value="'+esc(q[k])+'"></label>';
+ const select=(k,label,values)=>'<label>'+label+'<select data-q="'+k+'">'+optionList(values,q[k]).replace('请选择','全部')+'</select></label>';
+ const unique=k=>[...new Set(rows.map(r=>r[k]).filter(Boolean))];
+ const filters=stock?input('words','多款搜索','text','款号以空格或逗号分隔')+input('key','单款搜索','text','编号、名称或单号')+select('warehouse','仓库',data.warehouses.map(x=>x.name))+(balances?select('item_group','商品类型',unique('item_group'))+'<label>库存数排序<select data-q="sort"><option>倒序</option><option '+(q.sort==='正序'?'selected':'')+'>正序</option></select></label><label>仅看有库存<input type="checkbox" data-q="positive" style="width:16px" '+(q.positive?'checked':'')+'></label>':''):input('key','往来单位','text','名称、单号或流水号')+select('company','公司',unique('company'));
+ const tools=stock?cmd('入库','新增入库')+cmd('出库',n==='成品库存'?'新增发货':'新增出库')+cmd('调拨','新增调拨')+make('Stock Reconciliation','新增盘点')+(n==='成品库存'?make('Delivery Note','销售发货'):''):make(dt,pay?'新增收支':'新增账单')+(pay?'':go('收支管理'));
+ page.className='work studioPage';
+ page.innerHTML='<section class="panel"><div class="sub" style="overflow-x:auto;white-space:nowrap">'+tabs.map((t,i)=>cmd('tab:'+i,t,i===tab?'on':'')).join('')+'</div><div class="fline">'+filters+(balances?'':input('from','开始日期','date')+input('to','结束日期','date'))+cmd('reset','重置','recordLink')+'</div><div id="ledgerSum" style="padding:10px 16px;color:#337ecc;background:#f5f9ff;line-height:1.8"></div><div class="toolbar">'+tools+cmd('csv',balances?'导出库存列表':'导出明细','')+'<div class="pages" id="ledgerPager"></div>'+cmd('reload','↻','round')+'</div><div id="studioRows"></div></section>';
+ let filtered,part,max;
+ function paint(){
+  const words=(q.words||'').split(/[，,\s]+/).filter(Boolean);
+  filtered=rows.filter(r=>(!q.key||[r.name,r.item_code,r.item_name,r.party,r.reference_no].join(' ').toLowerCase().includes(q.key.trim().toLowerCase()))&&(!words.length||words.includes(r.item_code))&&(!q.warehouse||r.warehouse===q.warehouse||r.target===q.warehouse)&&(!q.item_group||r.item_group===q.item_group)&&(!q.company||r.company===q.company)&&(!q.positive||r.actual_qty>0)&&(!q.from||r.posting_date>=q.from)&&(!q.to||r.posting_date<=q.to));
+  if(balances)filtered.sort((a,b)=>(a.actual_qty-b.actual_qty)*(q.sort==='正序'?1:-1));
+  const sums=new Map();
+  function add(label,value){sums.set(label,(sums.get(label)||0)+Number(value||0))}
+  for(let r of filtered){
+   if(balances)add('当前库存总数（'+r.stock_uom+'）',r.actual_qty);
+   if(!stock&&r.docstatus===1){
+    if(!pay)add('未结算 '+r.currency,r.outstanding_amount);
+    else if(r.direction==='收入')add('收入 '+r.paid_to_account_currency,r.received_amount);
+    else if(r.direction==='支出')add('支出 '+r.paid_from_account_currency,r.paid_amount)
+   }
+  }
+  $('#ledgerSum').textContent=(stock?'总商品数 '+new Set(filtered.map(r=>r.item_code)).size+'　':'合计仅含已提交单据，内部转账除外　')+[...sums].map(([k,v])=>k+' '+(stock?+v.toFixed(6):money(v))).join('　')+(tab===3&&stock?'　按各仓结存与物料安全库存比较':'');
+  max=Math.max(1,Math.ceil(filtered.length/s.size));s.p=Math.min(Math.max(1,s.p),max);part=filtered.slice((s.p-1)*s.size,s.p*s.size);
+  $('#ledgerPager').innerHTML='共 '+filtered.length+' 条 <select id="ledgerLimit">'+[12,24,48,100].map(x=>'<option value="'+x+'" '+(s.size===x?'selected':'')+'>'+x+'条/页</option>').join('')+'</select>'+cmd('prev','‹','')+s.p+' / '+max+cmd('next','›','');
+  $('#ledgerLimit').onchange=e=>{s.size=+e.target.value;s.p=1;paint()};
+  const ops=(r,i)=>balances?form('Item',r.item_code,'详情')+cmd('入库:'+i,'入库','recordLink')+(r.actual_qty>0?cmd('出库:'+i,'出库','recordLink')+cmd('调拨:'+i,'调拨','recordLink'):''):form(r.voucher_type||dt,r.name,'详情')+(!stock&&!pay&&r.docstatus===1&&!r.is_return&&r.outstanding_amount>0?cmd('settle:'+i,n==='应收账单'?'登记收款':'登记付款','recordLink'):'');
+  $('#studioRows').innerHTML='<div class="scroll"><table><thead><tr>'+Object.values(cols).map(l=>'<th>'+l+'</th>').join('')+'<th>操作</th></tr></thead><tbody>'+part.map((r,i)=>'<tr>'+Object.keys(cols).map(k=>'<td'+(k==='days'&&r.days||k==='actual_qty'&&tab===3&&stock?' style="color:#e34d59"':'')+'>'+cell(k,r[k])+'</td>').join('')+'<td>'+ops(r,i)+'</td></tr>').join('')+'</tbody></table></div>'+(part.length?'':blank('暂无数据'))
+ }
+ page.querySelectorAll('[data-q]').forEach(el=>el.oninput=()=>{q[el.dataset.q]=el.type==='checkbox'?el.checked:el.value;s.p=1;paint()});
+ page.onclick=async e=>{
+  const b=e.target.closest('[data-st]');if(!b)return;
+  const [key,i]=b.dataset.st.split(':');
+  try{
+   if(key==='tab'||key==='reset'){s.tab=key==='tab'?+i:tab;s.q={};s.p=1;return render()}
+   if(key==='reload')return render();
+   if(key==='csv')return exportRows(filtered,cols);
+   if(key==='prev'||key==='next'){s.p+=key==='prev'?-1:1;paint()}
+   if(key==='settle')await settlementEditor(dt,part[i]);
+   if(['入库','出库','调拨'].includes(key))stockEditor(key,data,part[i],q.warehouse)
+  }catch(err){pop('操作失败',esc(err.message))}
+ };
+ paint()
+}
+{% endraw %}
